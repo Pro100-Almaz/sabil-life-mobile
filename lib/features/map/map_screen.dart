@@ -15,6 +15,7 @@ import '../../data/api/api_config.dart';
 import '../../data/mock/mock_home.dart';
 import '../../data/models/listing.dart';
 import '../../shared/widgets/pill_chip.dart';
+import 'widgets/category_map_marker.dart';
 import 'widgets/map_listing_preview.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
@@ -28,6 +29,10 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen>
     with TickerProviderStateMixin {
+  /// Matches the zoom where the base-map style starts showing detailed POIs
+  /// such as restaurants and cafes.
+  static const double _categoryLogoMinZoom = 16;
+
   final MapController _mapController = MapController();
   LatLng userLocation = mockHome;
   LatLng pickLocaton = mockHome;
@@ -35,6 +40,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String? _selectedId;
   bool _showCategory = false;
   bool _showBurger = true;
+  bool _showAllCategoryLogos = false;
 
   /// Listings behind a tapped cluster, shown as a swipeable carousel.
   List<Listing> _clusterListings = const [];
@@ -151,7 +157,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final asyncListings = ref.watch(filteredListingsProvider);
+    final mapFilter = ref.watch(listingsFilterProvider);
+    final asyncListings = ref.watch(allCatalogListingsProvider(mapFilter));
     final selectedCategory = ref.watch(
       filterProvider.select((f) => f.selectedCategory),
     );
@@ -174,10 +181,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
         }
       });
     }
-    final listings = (asyncListings.valueOrNull ?? const [])
-        .where((listing) => listing.lat != 0 || listing.lng != 0)
+    final listings = (asyncListings.valueOrNull ?? const <Listing>[])
+        .where((listing) => listing.lat != 0 && listing.lng != 0)
         .toList();
     final showCarousel = _clusterListings.isNotEmpty;
+    final hasCategoryFilter = selectedCategory != null;
+    final showListingLayer = hasCategoryFilter || _showAllCategoryLogos;
 
     return Scaffold(
       body: Stack(
@@ -187,6 +196,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
             options: MapOptions(
               initialCenter: initialCenter,
               initialZoom: focused != null ? 14 : 11.5,
+              onPositionChanged: (camera, _) {
+                final shouldShowLogos = camera.zoom >= _categoryLogoMinZoom;
+                if (shouldShowLogos == _showAllCategoryLogos) return;
+                setState(() {
+                  _showAllCategoryLogos = shouldShowLogos;
+                  if (!shouldShowLogos && !hasCategoryFilter) {
+                    _selectedId = null;
+                    _clusterListings = const [];
+                    _carouselIndex = 0;
+                  }
+                });
+              },
               onTap: (tapPosition, point) {
                 setState(() {
                   _selectedId = null;
@@ -251,123 +272,149 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                 ],
               ),
-              // Listing markers cluster together when zoomed out.
-              MarkerClusterLayerWidget(
-                options: MarkerClusterLayerOptions(
-                  rotate: true,
-                  maxClusterRadius: 45,
-                  size: const Size(44, 44),
-                  disableClusteringAtZoom: 16,
-                  padding: const EdgeInsets.all(50),
-                  zoomToBoundsOnClick: false,
-                  onClusterTap: (node) => _onClusterTapped(node, listings),
-                  markers: [
-                    for (final listing in listings)
-                      Marker(
-                        key: ValueKey(listing.id),
-                        point: LatLng(listing.lat, listing.lng),
-                        width: 40,
-                        height: 40,
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedId = listing.id;
-                              _clusterListings = const [];
-                              _carouselIndex = 0;
-                            });
-                            _mapController.move(
-                              LatLng(listing.lat, listing.lng),
-                              13.5,
-                            );
-                          },
-                          child: Icon(
-                            Icons.place,
-                            size: listing.id == _selectedId ? 44 : 36,
-                            color: listing.id == _selectedId
-                                ? AppColors.primaryPressed
-                                : AppColors.primary,
+              // A category search always shows classic pins. In the default
+              // "All" view, category logos appear only at close zoom.
+              if (showListingLayer)
+                MarkerClusterLayerWidget(
+                  options: MarkerClusterLayerOptions(
+                    rotate: true,
+                    maxClusterRadius: 45,
+                    size: const Size(44, 44),
+                    disableClusteringAtZoom: 16,
+                    padding: const EdgeInsets.all(50),
+                    zoomToBoundsOnClick: false,
+                    onClusterTap: (node) => _onClusterTapped(node, listings),
+                    markers: [
+                      for (final listing in listings)
+                        Marker(
+                          key: ValueKey(listing.id),
+                          point: LatLng(listing.lat, listing.lng),
+                          width: 40,
+                          height: 40,
+                          child: Semantics(
+                            label: listing.title,
+                            button: true,
+                            selected: listing.id == _selectedId,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                final currentZoom = _mapController.camera.zoom;
+                                setState(() {
+                                  _selectedId = listing.id;
+                                  _clusterListings = const [];
+                                  _carouselIndex = 0;
+                                });
+                                _mapController.move(
+                                  LatLng(listing.lat, listing.lng),
+                                  currentZoom < 13.5 ? 13.5 : currentZoom,
+                                );
+                              },
+                              child: Center(
+                                child: hasCategoryFilter
+                                    ? Icon(
+                                        Icons.place,
+                                        size: listing.id == _selectedId
+                                            ? 44
+                                            : 36,
+                                        color: listing.id == _selectedId
+                                            ? AppColors.primaryPressed
+                                            : AppColors.primary,
+                                      )
+                                    : CategoryMapMarker(
+                                        category: listing.category,
+                                        selected: listing.id == _selectedId,
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                    builder: (context, clusterMarkers) => const Icon(
+                      Icons.place,
+                      size: 36,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          // Keep the rail and its toggle in one layout.  AnimatedSlide only
+          // changes painting position, so separate overlays could overlap when
+          // their sizes or the safe-area inset changed.
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRect(
+                    child: AnimatedAlign(
+                      alignment: Alignment.topLeft,
+                      heightFactor: _showCategory ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOut,
+                      child: AnimatedSlide(
+                        offset: _showCategory
+                            ? Offset.zero
+                            : const Offset(0, -1),
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOut,
+                        child: SizedBox(
+                          height: 40,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.lg,
+                            ),
+                            children: [
+                              _shadowed(
+                                PillChip(
+                                  label: l10n.catAll,
+                                  selected: selectedCategory == null,
+                                  onTap: () => ref
+                                      .read(filterProvider.notifier)
+                                      .setCategory(null),
+                                ),
+                              ),
+                              for (final category in CategoryType.values) ...[
+                                const SizedBox(width: AppSpacing.sm),
+                                _shadowed(
+                                  PillChip(
+                                    label: category.label(l10n),
+                                    selected: selectedCategory == category,
+                                    onTap: () => ref
+                                        .read(filterProvider.notifier)
+                                        .setCategory(category),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ),
-                  ],
-                  builder: (context, clusterMarkers) => Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      boxShadow: AppShadow.soft,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '${clusterMarkers.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          SafeArea(
-            child: AnimatedSlide(
-              offset: _showCategory ? Offset.zero : Offset(0, -3),
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              child: Container(
-                height: 40,
-                alignment: Alignment.centerLeft,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+                  AnimatedContainer(
+                    height: _showCategory ? AppSpacing.md : 0,
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
                   ),
-                  children: [
-                    _shadowed(
-                      PillChip(
-                        label: l10n.catAll,
-                        selected: selectedCategory == null,
-                        onTap: () =>
-                            ref.read(filterProvider.notifier).setCategory(null),
-                      ),
-                    ),
-                    for (final category in CategoryType.values) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      _shadowed(
-                        PillChip(
-                          label: category.label(l10n),
-                          selected: selectedCategory == category,
-                          onTap: () => ref
-                              .read(filterProvider.notifier)
-                              .setCategory(category),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 40,
-            left: AppSpacing.lg,
-            child: AnimatedSlide(
-              offset: _showBurger ? Offset.zero : Offset(0, 1.0),
-              duration: const Duration(milliseconds: 200),
-              child: FloatingActionButton.small(
-                onPressed: _burgerPressed,
-                heroTag: 'map_burger',
-                backgroundColor: _showBurger
-                    ? AppColors.surface
-                    : AppColors.primary,
-                foregroundColor: _showBurger
-                    ? AppColors.primaryPressed
-                    : AppColors.surface,
-                elevation: 2,
-                child: _showBurger
-                    ? const Icon(Icons.menu, size: 20)
-                    : const Icon(Icons.arrow_upward, size: 20),
+                  FloatingActionButton.small(
+                    onPressed: _burgerPressed,
+                    heroTag: 'map_burger',
+                    backgroundColor: _showBurger
+                        ? AppColors.surface
+                        : AppColors.primary,
+                    foregroundColor: _showBurger
+                        ? AppColors.primaryPressed
+                        : AppColors.surface,
+                    elevation: 2,
+                    child: _showBurger
+                        ? const Icon(Icons.menu, size: 20)
+                        : const Icon(Icons.arrow_upward, size: 20),
+                  ),
+                ],
               ),
             ),
           ),

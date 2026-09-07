@@ -43,6 +43,26 @@ class ListingImage {
 /// (schools, partner offers seeded as platform content) stay [active].
 enum ListingStatus { draft, pending, active, rejected }
 
+enum MasterclassEventType { oneTime, ongoing }
+
+enum ListingContactType { phone, email, website, whatsapp, instagram, telegram }
+
+class ListingContact {
+  const ListingContact({
+    this.id,
+    required this.type,
+    required this.value,
+    this.label = '',
+    this.position = 0,
+  });
+
+  final String? id;
+  final ListingContactType type;
+  final String value;
+  final String label;
+  final int position;
+}
+
 class Listing {
   const Listing({
     required this.id,
@@ -62,8 +82,12 @@ class Listing {
     this.lat = 0,
     this.lng = 0,
     this.meetingUrl = '',
+    this.registrationUrl = '',
+    this.eventType = MasterclassEventType.ongoing,
+    this.startsAt,
     this.tags = const [],
     this.images = const [],
+    this.contacts = const [],
     this.ownerId,
     this.status = ListingStatus.active,
   });
@@ -79,6 +103,11 @@ class Listing {
 
   /// if isOnline = true
   final String meetingUrl;
+
+  /// Optional external page where users can register for the masterclass.
+  final String registrationUrl;
+  final MasterclassEventType eventType;
+  final DateTime? startsAt;
 
   /// if isOnline = false
   final double lat;
@@ -100,6 +129,9 @@ class Listing {
   /// Images as first-class objects (id + url + position). Empty on public
   /// card payloads; populated on detail and provider-owned listings.
   final List<ListingImage> images;
+
+  /// Optional public contact methods, ordered by [ListingContact.position].
+  final List<ListingContact> contacts;
 
   /// `AuthUser.id` of the provider that owns this listing. `null` = platform-
   /// seeded content (schools, partner offers etc.) that no provider manages.
@@ -124,10 +156,14 @@ class Listing {
     List<String>? highlights,
     List<String>? tags,
     List<ListingImage>? images,
+    List<ListingContact>? contacts,
     String? Function()? ownerId,
     ListingStatus? status,
     bool? isOnline,
     String? meetingUrl,
+    String? registrationUrl,
+    MasterclassEventType? eventType,
+    DateTime? Function()? startsAt,
   }) {
     return Listing(
       id: id ?? this.id,
@@ -147,10 +183,34 @@ class Listing {
       highlights: highlights ?? this.highlights,
       tags: tags ?? this.tags,
       images: images ?? this.images,
+      contacts: contacts ?? this.contacts,
       ownerId: ownerId != null ? ownerId() : this.ownerId,
       status: status ?? this.status,
       isOnline: isOnline ?? this.isOnline,
       meetingUrl: meetingUrl ?? this.meetingUrl,
+      registrationUrl: registrationUrl ?? this.registrationUrl,
+      eventType: eventType ?? this.eventType,
+      startsAt: startsAt != null ? startsAt() : this.startsAt,
     );
   }
+}
+
+class ListingPage {
+  const ListingPage({
+    required this.results,
+    required this.count,
+    required this.page,
+    required this.hasNext,
+    required this.hasPrevious,
+  });
+
+  static const int pageSize = 20;
+
+  final List<Listing> results;
+  final int count;
+  final bool hasNext;
+  final bool hasPrevious;
+  final int page;
+
+  int get totalPages => count == 0 ? 1 : ((count - 1) ~/ pageSize) + 1;
 }

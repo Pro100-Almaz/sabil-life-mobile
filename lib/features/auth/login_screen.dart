@@ -57,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 Text(l10n.signIn, style: AppTypography.display),
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.demoLoginHint, style: AppTypography.caption),
+                // Text(l10n.demoLoginHint, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.xxl),
                 TextFormField(
                   controller: _email,
@@ -78,6 +78,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   decoration: InputDecoration(labelText: l10n.password),
                   validator: (v) =>
                       (v == null || v.isEmpty) ? l10n.password : null,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: isBusy
+                        ? null
+                        : () => context.push('/forgot-password'),
+                    child: Text(l10n.forgotPassword),
+                  ),
                 ),
                 if (auth.errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.md),

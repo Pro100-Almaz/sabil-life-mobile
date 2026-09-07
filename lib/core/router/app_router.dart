@@ -7,6 +7,7 @@ import '../../data/models/listing.dart';
 import '../../data/models/tutor.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
+import '../../features/auth/forgot_password_screen.dart';
 import '../../features/category/category_list_screen.dart';
 import '../../features/detail/listing_detail_screen.dart';
 import '../../features/family/listing_client_composer_screen.dart';
@@ -18,17 +19,19 @@ import '../../features/home/home_screen.dart';
 import '../../features/map/map_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/provider/dashboard_screen.dart';
-import '../../features/provider/earnings_screen.dart';
+// import '../../features/provider/earnings_screen.dart';
 import '../../features/provider/inquiries_screen.dart';
 import '../../features/provider/listing_clients_screen.dart';
 import '../../features/provider/listing_editor_screen.dart';
 import '../../features/provider/masterclass_gate_screen.dart';
+import '../../features/provider/masterclass_cv_screen.dart';
 import '../../features/provider/my_listings_screen.dart';
 import '../../features/provider/provider_settings_screen.dart';
 import '../../features/provider/provider_shell.dart';
 import '../../features/provider/tutor_gate_screen.dart';
 import '../../features/provider/tutor_profile_edit_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/settings/change_password_screen.dart';
 import '../../features/shell/shell_screen.dart';
 import '../../features/tutoring/tutoring_screen.dart';
 import '../state/auth_provider.dart';
@@ -106,14 +109,14 @@ StatefulShellRoute _providerShellRoute({
     ],
   );
 
-  final earningsBranch = StatefulShellBranch(
-    routes: [
-      GoRoute(
-        path: '$base/earnings',
-        builder: (context, state) => const EarningsScreen(),
-      ),
-    ],
-  );
+  // final earningsBranch = StatefulShellBranch(
+  //   routes: [
+  //     GoRoute(
+  //       path: '$base/earnings',
+  //       builder: (context, state) => const EarningsScreen(),
+  //     ),
+  //   ],
+  // );
 
   final settingsBranch = StatefulShellBranch(
     routes: [
@@ -137,7 +140,6 @@ StatefulShellRoute _providerShellRoute({
     dashboardBranch,
     if (interface == ActiveInterface.masterclass) listingsBranch,
     if (interface == ActiveInterface.tutor) inquiriesBranch,
-    earningsBranch,
     settingsBranch,
   ];
 
@@ -150,7 +152,9 @@ StatefulShellRoute _providerShellRoute({
 
 bool _isProviderArea(String location) => location.startsWith('/provider');
 bool _isAuthArea(String location) =>
-    location == '/login' || location == '/register';
+    location == '/login' ||
+    location == '/register' ||
+    location == '/forgot-password';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = RouterRefreshListenable();
@@ -183,6 +187,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         }
       }
 
+      if (location == '/change-password' && !auth.isAuthenticated) {
+        return '/login';
+      }
+
       if (auth.isAuthenticated && _isAuthArea(location)) {
         return '/';
       }
@@ -199,6 +207,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/register',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/change-password',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
         path: '/notifications',
@@ -321,6 +339,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/switch-to-masterclass',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const MasterclassGateScreen(),
+      ),
+      GoRoute(
+        path: '/masterclass-cv',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MasterclassCvScreen(),
       ),
       GoRoute(
         path: '/tutor-profile-edit',

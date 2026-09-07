@@ -133,6 +133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saved => 'Saved';
 
   @override
+  String get savedToFavorites => 'Saved to favorites';
+
+  @override
   String get noFavorites => 'Nothing saved yet';
 
   @override
@@ -320,6 +323,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
+  String get passwordRequirements =>
+      'At least 8 characters, not all numbers, not a common password';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address';
+
+  @override
   String get fullName => 'Full name';
 
   @override
@@ -393,7 +406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inquiryComposerHint =>
-      'Tell the provider a bit about your child and what you\'re looking for.';
+      'Tell the tutor a bit about yourself or the student, and what you\'re looking for.';
 
   @override
   String get send => 'Send';
@@ -784,6 +797,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDeleted => 'Review deleted';
 
   @override
+  String get reportReview => 'Report review';
+
+  @override
+  String get reviewReported => 'Review reported. Thank you.';
+
+  @override
   String get shareExperience => 'Share your experience…';
 
   @override
@@ -812,6 +831,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get requestMasterclassProvider =>
       'Request to become a masterclass provider';
+
+  @override
+  String get continueWithCv => 'Continue to CV submission';
+
+  @override
+  String get submitCv => 'Submit your CV';
+
+  @override
+  String get masterclassCvTitle => 'Include your CV with your application';
+
+  @override
+  String get masterclassCvInstructions =>
+      'A CV is required to apply as a masterclass provider. Upload one PDF file; other file formats are not accepted.';
+
+  @override
+  String get choosePdfCv => 'Choose CV (PDF only)';
+
+  @override
+  String get cvRequired => 'Please select your CV in PDF format.';
+
+  @override
+  String get cvPdfOnly => 'Only PDF files are accepted.';
+
+  @override
+  String get submitApplication => 'Submit application';
 
   @override
   String get masterclassRequestSent =>
@@ -958,4 +1002,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get credentialsHint => 'Degrees & Certificates';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordHint =>
+      'Enter your email and we’ll send you a 6-digit password reset code.';
+
+  @override
+  String get sendResetCode => 'Send reset code';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get passwordResetSuccessful =>
+      'Your password has been reset. You can now sign in.';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get fieldRegistrationUrl => 'Registration link';
+
+  @override
+  String get fieldRegistrationUrlOptional =>
+      'Optional — users will open this link to register';
+
+  @override
+  String get invalidUrl => 'Enter a valid URL';
+
+  @override
+  String get registerForMasterclass => 'Register';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get passwordChangedSignInAgain =>
+      'Password changed. Please sign in again.';
+
+  @override
+  String get joinMeeting => 'Join meeting';
+
+  @override
+  String get meetingLinkError => 'Couldn’t open the meeting link';
+
+  @override
+  String get eventScheduleTitle => 'Masterclass schedule';
+
+  @override
+  String get eventTypePrompt =>
+      'Is this a one-time event or an ongoing masterclass?';
+
+  @override
+  String get eventOneTime => 'One-time event';
+
+  @override
+  String get eventOngoing => 'Ongoing';
+
+  @override
+  String get eventTypeRequired => 'Choose an event type';
+
+  @override
+  String get oneTimeEventWarningTitle => 'Create a one-time event?';
+
+  @override
+  String get oneTimeEventWarningMessage =>
+      'One hour after its scheduled start, this masterclass will no longer be shown publicly and will return to Draft.';
+
+  @override
+  String get chooseEventDateTime => 'Choose date and time';
+
+  @override
+  String get futureEventDateRequired => 'Choose a date and time in the future';
+
+  @override
+  String get pauseProfile => 'Stop tutoring';
+
+  @override
+  String get activateProfile => 'Start tutoring';
+
+  @override
+  String get activateAlert => 'Activate Profile?';
+
+  @override
+  String get activateAlertLong =>
+      'Your profile will be visible to clients and you will start recieving new inquiries.';
+
+  @override
+  String get pauseAlert => 'Pause Teaching?';
+
+  @override
+  String get pauseAlertLong =>
+      'Your profile will no longer appear to clients and you will not receive new inquiries.';
+
+  @override
+  String get profileActivated => 'Your tutor profile has been activated.';
+
+  @override
+  String get profilePaused => 'Your tutor profile has been paused.';
+
+  @override
+  String get linkedinUrl => 'LinkedIn profile URL';
+
+  @override
+  String get linkedinUrlOptional =>
+      'Optional — https://www.linkedin.com/in/your-profile';
+
+  @override
+  String get invalidLinkedinUrl => 'Enter a valid LinkedIn profile URL.';
+
+  @override
+  String get viewLinkedinProfile => 'View LinkedIn profile';
+
+  @override
+  String get linkedinOpenError => 'Couldn’t open the LinkedIn profile.';
+
+  @override
+  String get contactInformation => 'Contact information';
+
+  @override
+  String get contactInformationOptional =>
+      'Optional — add up to 20 ways for users to contact you';
+
+  @override
+  String get contacts => 'Contacts';
+
+  @override
+  String get websitesAndSocialNetworks => 'Websites and social networks';
+
+  @override
+  String get contactType => 'Contact type';
+
+  @override
+  String get contactValue => 'Contact details or link';
+
+  @override
+  String get contactLabel => 'Label (optional)';
+
+  @override
+  String get contactLabelHint => 'For example: Reception';
+
+  @override
+  String get addContact => 'Add contact';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get contactPhone => 'Phone';
+
+  @override
+  String get contactWebsite => 'Website';
+
+  @override
+  String get contactWhatsApp => 'WhatsApp';
+
+  @override
+  String get contactInstagram => 'Instagram';
+
+  @override
+  String get contactTelegram => 'Telegram';
+
+  @override
+  String get contactInvalidPhone => 'Enter a valid phone number';
+
+  @override
+  String get contactOpenError => 'Couldn’t open this contact';
+
+  @override
+  String get duplicateContact =>
+      'The same contact cannot be added more than once';
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/state/auth_provider.dart';
@@ -17,6 +18,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/util/distance.dart';
+import '../../core/util/meeting_link.dart';
+import '../../core/util/listing_contact.dart';
 import '../../core/util/tutor_label.dart';
 import '../../core/util/directions.dart';
 import '../../data/api/api_config.dart';
@@ -29,6 +32,7 @@ import '../../data/models/review.dart';
 import '../../data/repositories/favorites_repository.dart';
 import '../../data/repositories/review_repository.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/saved_confirmation.dart';
 import '../../shared/widgets/star_rating.dart';
 import '../family/widgets/listing_enroll_cta.dart';
 import '../family/widgets/request_cta.dart';
@@ -151,6 +155,50 @@ class _DetailBody extends ConsumerWidget {
                     style: AppTypography.h3,
                   ),
                   if (listing.category == CategoryType.masterclasses &&
+                      listing.startsAt != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            listing.eventType == MasterclassEventType.oneTime
+                                ? Icons.event_outlined
+                                : Icons.event_repeat_outlined,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  listing.eventType ==
+                                          MasterclassEventType.oneTime
+                                      ? l10n.eventOneTime
+                                      : l10n.eventOngoing,
+                                  style: AppTypography.label,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  DateFormat(
+                                    'EEE, d MMM yyyy · HH:mm',
+                                    Localizations.localeOf(context).toString(),
+                                  ).format(listing.startsAt!),
+                                  style: AppTypography.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (listing.category == CategoryType.masterclasses &&
                       mockMasterclassInfo[listing.id] != null) ...[
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -193,68 +241,124 @@ class _DetailBody extends ConsumerWidget {
                   ),
                   Text(l10n.details, style: AppTypography.h2),
                   const SizedBox(height: AppSpacing.md),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    child: SizedBox(
-                      height: 180,
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: LatLng(listing.lat, listing.lng),
-                          initialZoom: 14,
-                          interactionOptions: const InteractionOptions(
-                            flags: InteractiveFlag.none,
+                  if (listing.category == CategoryType.masterclasses &&
+                      listing.isOnline &&
+                      listing.meetingUrl.trim().isNotEmpty) ...[
+                    AppButton(
+                      label: l10n.joinMeeting,
+                      icon: Icons.videocam_outlined,
+                      expanded: true,
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final opened = await openMeetingLink(
+                          listing.meetingUrl,
+                        );
+                        if (!opened) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.meetingLinkError)),
+                          );
+                        }
+                      },
+                    ),
+                  ] else ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      child: SizedBox(
+                        height: 180,
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: LatLng(listing.lat, listing.lng),
+                            initialZoom: 14,
+                            interactionOptions: const InteractionOptions(
+                              flags: InteractiveFlag.none,
+                            ),
                           ),
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate: mapTileUrlTemplate,
-                            userAgentPackageName: 'io.sabilLife.app',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: LatLng(listing.lat, listing.lng),
-                                width: 36,
-                                height: 36,
-                                child: const Icon(
-                                  Icons.place,
-                                  size: 36,
-                                  color: AppColors.primary,
+                          children: [
+                            TileLayer(
+                              urlTemplate: mapTileUrlTemplate,
+                              userAgentPackageName: 'io.sabilLife.app',
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                Marker(
+                                  point: LatLng(listing.lat, listing.lng),
+                                  width: 36,
+                                  height: 36,
+                                  child: const Icon(
+                                    Icons.place,
+                                    size: 36,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    label: l10n.viewOnMap,
-                    variant: AppButtonVariant.outlined,
-                    icon: Icons.map_outlined,
-                    expanded: true,
-                    onPressed: () => context.go('/map?listing=${listing.id}'),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    label: l10n.directions,
-                    variant: AppButtonVariant.outlined,
-                    icon: Icons.directions_outlined,
-                    expanded: true,
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final ok = await openDirections(
-                        lat: listing.lat,
-                        lng: listing.lng,
-                      );
-                      if (!ok) {
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(l10n.directionsError)),
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.viewOnMap,
+                      variant: AppButtonVariant.outlined,
+                      icon: Icons.map_outlined,
+                      expanded: true,
+                      onPressed: () => context.go('/map?listing=${listing.id}'),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.directions,
+                      variant: AppButtonVariant.outlined,
+                      icon: Icons.directions_outlined,
+                      expanded: true,
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final ok = await openDirections(
+                          lat: listing.lat,
+                          lng: listing.lng,
                         );
-                      }
-                    },
-                  ),
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.directionsError)),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                  if (listing.category == CategoryType.masterclasses &&
+                      listing.registrationUrl.trim().isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.registerForMasterclass,
+                      variant: AppButtonVariant.outlined,
+                      icon: Icons.open_in_new,
+                      expanded: true,
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final uri = Uri.tryParse(
+                          listing.registrationUrl.trim(),
+                        );
+                        final opened =
+                            uri != null &&
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+
+                        if (!opened) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.invalidUrl)),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                  if (listing.contacts.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                      child: Divider(),
+                    ),
+                    _ListingContacts(contacts: listing.contacts),
+                  ],
 
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -317,10 +421,15 @@ class _DetailBody extends ConsumerWidget {
                     label: isSaved ? l10n.saved : l10n.save,
                     icon: isSaved ? Icons.favorite : Icons.favorite_border,
                     onPressed: () async {
+                      final wasSaved = ref
+                          .read(favoritesProvider)
+                          .contains(listing.id);
                       try {
                         await ref
                             .read(favoritesProvider.notifier)
                             .toggle(listing.id);
+                        if (!context.mounted) return;
+                        if (!wasSaved) showSavedConfirmation(context);
                       } on FavoritesException catch (e) {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -354,6 +463,137 @@ class _DetailBody extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _ListingContacts extends StatelessWidget {
+  const _ListingContacts({required this.contacts});
+
+  final List<ListingContact> contacts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final directContacts = contacts
+        .where(
+          (contact) =>
+              contact.type == ListingContactType.phone ||
+              contact.type == ListingContactType.email,
+        )
+        .toList();
+    final webContacts = contacts
+        .where(
+          (contact) =>
+              contact.type != ListingContactType.phone &&
+              contact.type != ListingContactType.email,
+        )
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (directContacts.isNotEmpty) ...[
+          Text(l10n.contacts, style: AppTypography.h2),
+          const SizedBox(height: AppSpacing.md),
+          for (final contact in directContacts)
+            _ContactButton(contact: contact),
+        ],
+        if (directContacts.isNotEmpty && webContacts.isNotEmpty)
+          const SizedBox(height: AppSpacing.xl),
+        if (webContacts.isNotEmpty) ...[
+          Text(l10n.websitesAndSocialNetworks, style: AppTypography.h2),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final contact in webContacts)
+                _SocialContactButton(contact: contact),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ContactButton extends StatelessWidget {
+  const _ContactButton({required this.contact});
+
+  final ListingContact contact;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = contact.label.trim().isEmpty
+        ? contact.value
+        : contact.label.trim();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: ListTile(
+          leading: Icon(
+            contact.type == ListingContactType.phone
+                ? Icons.phone_outlined
+                : Icons.email_outlined,
+            color: AppColors.primary,
+          ),
+          title: Text(label),
+          subtitle: contact.label.trim().isEmpty ? null : Text(contact.value),
+          trailing: const Icon(Icons.open_in_new, size: 18),
+          onTap: () => _openContact(context, contact),
+        ),
+      ),
+    );
+  }
+}
+
+class _SocialContactButton extends StatelessWidget {
+  const _SocialContactButton({required this.contact});
+
+  final ListingContact contact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final fallbackLabel = switch (contact.type) {
+      ListingContactType.website => l10n.contactWebsite,
+      ListingContactType.whatsapp => l10n.contactWhatsApp,
+      ListingContactType.instagram => l10n.contactInstagram,
+      ListingContactType.telegram => l10n.contactTelegram,
+      ListingContactType.phone => l10n.contactPhone,
+      ListingContactType.email => l10n.email,
+    };
+    final label = contact.label.trim().isEmpty
+        ? fallbackLabel
+        : contact.label.trim();
+
+    return OutlinedButton.icon(
+      onPressed: () => _openContact(context, contact),
+      icon: Icon(_contactIcon(contact.type)),
+      label: Text(label),
+    );
+  }
+}
+
+IconData _contactIcon(ListingContactType type) {
+  return switch (type) {
+    ListingContactType.phone => Icons.phone_outlined,
+    ListingContactType.email => Icons.email_outlined,
+    ListingContactType.website => Icons.language,
+    ListingContactType.whatsapp => Icons.chat_outlined,
+    ListingContactType.instagram => Icons.camera_alt_outlined,
+    ListingContactType.telegram => Icons.send_outlined,
+  };
+}
+
+Future<void> _openContact(BuildContext context, ListingContact contact) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final errorMessage = AppLocalizations.of(context)!.contactOpenError;
+  final opened = await openListingContact(contact);
+  if (!opened) {
+    messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
   }
 }
 
@@ -585,6 +825,25 @@ class _ReviewTile extends ConsumerWidget {
     }
   }
 
+  Future<void> _reportReview(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await ref.read(reviewRepositoryProvider).report(review.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.reviewReported),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } on ReviewException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), behavior: SnackBarBehavior.floating),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -618,7 +877,7 @@ class _ReviewTile extends ConsumerWidget {
               ),
             ),
             StarRating(rating: review.rating.toDouble()),
-            if (isOwner)
+            if (auth.isAuthenticated)
               PopupMenuButton<String>(
                 icon: const Icon(
                   Icons.more_vert,
@@ -636,37 +895,54 @@ class _ReviewTile extends ConsumerWidget {
                     );
                   } else if (value == 'delete') {
                     _deleteReview(context, ref);
+                  } else if (value == 'report') {
+                    _reportReview(context, ref);
                   }
                 },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.edit_outlined, size: 18),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.editReview),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_outline,
-                          size: 18,
-                          color: AppColors.primary,
+                itemBuilder: (_) => isOwner
+                    ? [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.edit_outlined, size: 18),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(l10n.editReview),
+                            ],
+                          ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          l10n.deleteReview,
-                          style: const TextStyle(color: AppColors.primary),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_outline,
+                                size: 18,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(
+                                l10n.deleteReview,
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ]
+                    : [
+                        PopupMenuItem(
+                          value: 'report',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.flag_outlined, size: 18),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(l10n.reportReview),
+                            ],
+                          ),
                         ),
                       ],
-                    ),
-                  ),
-                ],
               ),
           ],
         ),

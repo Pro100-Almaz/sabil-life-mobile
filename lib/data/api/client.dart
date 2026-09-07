@@ -66,6 +66,57 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _dio.post('/auth/forgot-password/', data: {'email': email.trim()});
+    } on DioException catch (e) {
+      throw AuthException(_extractError(e));
+    }
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String password,
+    required String password2,
+  }) async {
+    try {
+      await _dio.post(
+        '/auth/forgot-password/confirm/',
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'password': password,
+          'password2': password2,
+        },
+      );
+    } on DioException catch (e) {
+      throw AuthException(_extractError(e));
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String newPassword2,
+  }) async {
+    try {
+      await _dio.post(
+        '/auth/change-password/',
+        data: {
+          'old_password': oldPassword,
+          'new_password': newPassword,
+          'new_password2': newPassword2,
+        },
+      );
+    } on DioException catch (e) {
+      throw AuthException(_extractError(e));
+    }
+  }
+
+  @override
   Future<AuthUser> me(String token) async {
     try {
       // Pass token explicitly: restore() calls me() before the store is
@@ -98,16 +149,7 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   AuthUser _parseUser(dynamic data) {
-    return AuthUser(
-      id: data['id'].toString(),
-      email: data['email'] as String,
-      fullName: (data['full_name'] ?? data['fullName'] ?? '') as String,
-      role: UserRole.values.firstWhere(
-        (r) => r.name.toUpperCase() == data['role'].toString().toUpperCase(),
-        orElse: () => UserRole.family,
-      ),
-      isVerified: (data['is_verified'] ?? data['isVerified'] ?? false) as bool,
-    );
+    return AuthUser.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
   String _extractError(DioException e) {

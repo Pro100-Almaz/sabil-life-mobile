@@ -133,6 +133,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saved => 'Сохранено';
 
   @override
+  String get savedToFavorites => 'Сохранено в избранное';
+
+  @override
   String get noFavorites => 'Пока ничего не сохранено';
 
   @override
@@ -320,6 +323,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get password => 'Пароль';
 
   @override
+  String get passwordRequirements =>
+      'Не менее 8 символов, не содержит только цифры, не распространённый пароль';
+
+  @override
+  String get passwordTooShort => 'Пароль должен содержать не менее 8 символов';
+
+  @override
+  String get emailInvalid => 'Введите корректный адрес электронной почты';
+
+  @override
   String get fullName => 'Полное имя';
 
   @override
@@ -394,7 +407,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inquiryComposerHint =>
-      'Расскажите немного о ребёнке и о том, что вам нужно.';
+      'Расскажите репетитору немного о себе или ученике, а также о том, чего вы ищете.';
 
   @override
   String get send => 'Отправить';
@@ -783,6 +796,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reviewDeleted => 'Отзыв удалён';
 
   @override
+  String get reportReview => 'Пожаловаться на отзыв';
+
+  @override
+  String get reviewReported => 'Жалоба отправлена. Спасибо.';
+
+  @override
   String get shareExperience => 'Поделитесь впечатлениями…';
 
   @override
@@ -811,6 +830,31 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get requestMasterclassProvider =>
       'Подать заявку на организатора мастер-классов';
+
+  @override
+  String get continueWithCv => 'Перейти к отправке резюме';
+
+  @override
+  String get submitCv => 'Отправьте ваше резюме';
+
+  @override
+  String get masterclassCvTitle => 'Приложите резюме к заявке';
+
+  @override
+  String get masterclassCvInstructions =>
+      'Для заявки на роль организатора мастер-классов требуется резюме. Загрузите один PDF-файл; другие форматы не принимаются.';
+
+  @override
+  String get choosePdfCv => 'Выбрать резюме (только PDF)';
+
+  @override
+  String get cvRequired => 'Выберите резюме в формате PDF.';
+
+  @override
+  String get cvPdfOnly => 'Принимаются только PDF-файлы.';
+
+  @override
+  String get submitApplication => 'Отправить заявку';
 
   @override
   String get masterclassRequestSent =>
@@ -957,4 +1001,189 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get credentialsHint => 'Степень и сертификаты';
+
+  @override
+  String get forgotPassword => 'Забыли пароль?';
+
+  @override
+  String get forgotPasswordHint =>
+      'Введите адрес электронной почты, и мы отправим 6-значный код для сброса пароля.';
+
+  @override
+  String get sendResetCode => 'Отправить код';
+
+  @override
+  String get resetPassword => 'Сбросить пароль';
+
+  @override
+  String get newPassword => 'Новый пароль';
+
+  @override
+  String get confirmNewPassword => 'Подтвердите новый пароль';
+
+  @override
+  String get passwordsDoNotMatch => 'Пароли не совпадают';
+
+  @override
+  String get passwordResetSuccessful =>
+      'Пароль успешно изменён. Теперь вы можете войти.';
+
+  @override
+  String get backToSignIn => 'Вернуться ко входу';
+
+  @override
+  String get fieldRegistrationUrl => 'Ссылка для регистрации';
+
+  @override
+  String get fieldRegistrationUrlOptional =>
+      'Необязательно — пользователи перейдут по этой ссылке для регистрации';
+
+  @override
+  String get invalidUrl => 'Введите корректную ссылку';
+
+  @override
+  String get registerForMasterclass => 'Зарегистрироваться';
+
+  @override
+  String get changePassword => 'Изменить пароль';
+
+  @override
+  String get currentPassword => 'Текущий пароль';
+
+  @override
+  String get passwordChangedSignInAgain => 'Пароль изменён. Войдите снова.';
+
+  @override
+  String get joinMeeting => 'Присоединиться к встрече';
+
+  @override
+  String get meetingLinkError => 'Не удалось открыть ссылку на встречу';
+
+  @override
+  String get eventScheduleTitle => 'Расписание мастер-класса';
+
+  @override
+  String get eventTypePrompt =>
+      'Это разовое событие или регулярный мастер-класс?';
+
+  @override
+  String get eventOneTime => 'Разовое событие';
+
+  @override
+  String get eventOngoing => 'Регулярный';
+
+  @override
+  String get eventTypeRequired => 'Выберите тип события';
+
+  @override
+  String get oneTimeEventWarningTitle => 'Создать разовое событие?';
+
+  @override
+  String get oneTimeEventWarningMessage =>
+      'Через час после назначенного времени мастер-класс перестанет отображаться публично и вернётся в черновики.';
+
+  @override
+  String get chooseEventDateTime => 'Выберите дату и время';
+
+  @override
+  String get futureEventDateRequired => 'Выберите будущие дату и время';
+
+  @override
+  String get pauseProfile => 'Приостановить уроки';
+
+  @override
+  String get activateProfile => 'Возобновить уроки';
+
+  @override
+  String get activateAlert => 'Активировать профайл?';
+
+  @override
+  String get activateAlertLong =>
+      'Ваш учительский профайл будет виден пользователям и вы будете получать запросы';
+
+  @override
+  String get pauseAlert => 'Приостановить репетиторство?';
+
+  @override
+  String get pauseAlertLong =>
+      'Ваш учительский профайл не будет виден пользователям и вы не будете получать запросы';
+
+  @override
+  String get profileActivated => 'Ваш учительский профайл был активирован.';
+
+  @override
+  String get profilePaused => 'Ваш учительский профайл был приостановлен.';
+
+  @override
+  String get linkedinUrl => 'Ссылка на профиль LinkedIn';
+
+  @override
+  String get linkedinUrlOptional =>
+      'Необязательно — https://www.linkedin.com/in/your-profile';
+
+  @override
+  String get invalidLinkedinUrl =>
+      'Введите корректную ссылку на профиль LinkedIn.';
+
+  @override
+  String get viewLinkedinProfile => 'Открыть профиль LinkedIn';
+
+  @override
+  String get linkedinOpenError => 'Не удалось открыть профиль LinkedIn.';
+
+  @override
+  String get contactInformation => 'Контактная информация';
+
+  @override
+  String get contactInformationOptional =>
+      'Необязательно — добавьте до 20 способов связи';
+
+  @override
+  String get contacts => 'Контакты';
+
+  @override
+  String get websitesAndSocialNetworks => 'Сайты и социальные сети';
+
+  @override
+  String get contactType => 'Тип контакта';
+
+  @override
+  String get contactValue => 'Контактные данные или ссылка';
+
+  @override
+  String get contactLabel => 'Название (необязательно)';
+
+  @override
+  String get contactLabelHint => 'Например: Ресепшен';
+
+  @override
+  String get addContact => 'Добавить контакт';
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get contactPhone => 'Телефон';
+
+  @override
+  String get contactWebsite => 'Сайт';
+
+  @override
+  String get contactWhatsApp => 'WhatsApp';
+
+  @override
+  String get contactInstagram => 'Instagram';
+
+  @override
+  String get contactTelegram => 'Telegram';
+
+  @override
+  String get contactInvalidPhone => 'Введите корректный номер телефона';
+
+  @override
+  String get contactOpenError => 'Не удалось открыть контакт';
+
+  @override
+  String get duplicateContact =>
+      'Один и тот же контакт нельзя добавлять несколько раз';
 }

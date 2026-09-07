@@ -51,6 +51,7 @@ class AuthState {
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
   bool get isProvider => user?.isProvider ?? false;
+  bool get isFamily => user?.isFamily ?? false;
 }
 
 /// Singleton repository — swap [MockAuthRepository] for an HTTP implementation
@@ -140,6 +141,42 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<bool> requestPasswordReset({required String email}) async {
+    state = const AuthState.authenticating();
+
+    try {
+      await _repo.requestPasswordReset(email: email);
+      state = const AuthState.unauthenticated();
+      return true;
+    } on AuthException catch (e) {
+      state = AuthState.unauthenticated(error: e.message);
+      return false;
+    }
+  }
+
+  Future<bool> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String password,
+    required String password2,
+  }) async {
+    state = const AuthState.authenticating();
+
+    try {
+      await _repo.confirmPasswordReset(
+        email: email,
+        code: code,
+        password: password,
+        password2: password2,
+      );
+      state = const AuthState.unauthenticated();
+      return true;
+    } on AuthException catch (e) {
+      state = AuthState.unauthenticated(error: e.message);
+      return false;
+    }
+  }
+
   /// Re-fetches the signed-in user from the backend without disturbing the
   /// session token. Used when the active interface changes so provider data is
   /// always current. No-op when logged out; guarded so it never resurrects a
@@ -154,6 +191,27 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } on AuthException {
       // Leave the current session untouched; a hard auth failure surfaces
       // through the normal request paths.
+    }
+  }
+
+  /// Returns null on success, otherwise the backend validation message.
+  Future<String?> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String newPassword2,
+  }) async {
+    try {
+      await _repo.changePassword(
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+        newPassword2: newPassword2,
+      );
+      await authTokenStore.clear();
+      onLogout?.call();
+      state = const AuthState.unauthenticated();
+      return null;
+    } on AuthException catch (e) {
+      return e.message;
     }
   }
 

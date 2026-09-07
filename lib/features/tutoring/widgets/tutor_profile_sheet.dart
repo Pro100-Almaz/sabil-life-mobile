@@ -4,13 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/state/auth_provider.dart';
 import '../../../core/state/city_providers.dart';
+import '../../../core/state/provider_providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/util/linkedin.dart';
 import '../../../core/util/tutor_label.dart';
 import '../../../data/mock/mock_listings.dart';
+import '../../../data/models/review.dart';
 import '../../../data/models/tutor.dart';
+import '../../../data/repositories/review_repository.dart' show ReviewException;
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/star_rating.dart';
 import 'tutor_inquire_cta.dart';
@@ -20,25 +25,34 @@ Future<void> showTutorProfileSheet(BuildContext context, Tutor tutor) {
     context: context,
     isScrollControlled: true,
     enableDrag: true,
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.of(context).size.height * 0.9,
-    ),
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(AppRadius.sheet),
       ),
     ),
-    builder: (context) => TutorProfileSheet(tutor: tutor),
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.9,
+      maxChildSize: 0.9,
+      minChildSize: 0.35,
+      builder: (context, scrollController) =>
+          TutorProfileSheet(tutor: tutor, scrollController: scrollController),
+    ),
   );
 }
 
 /// Light tutor detail: profile sheet with credentials, formats, languages
 /// and a link to the tutor's centre listing.
 class TutorProfileSheet extends ConsumerWidget {
-  const TutorProfileSheet({super.key, required this.tutor});
+  const TutorProfileSheet({
+    super.key,
+    required this.tutor,
+    this.scrollController,
+  });
 
   final Tutor tutor;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,8 +64,10 @@ class TutorProfileSheet extends ConsumerWidget {
     final hasLanguages = tutor.languages.isNotEmpty;
     final hasCity = tutor.city.trim().isNotEmpty;
     final hasBio = tutor.bio.trim().isNotEmpty;
+    final hasLinkedIn = tutor.linkedinUrl.trim().isNotEmpty;
     final hasFacts =
         hasCredentials || hasLanguages || hasCity || centre != null;
+    final asyncReviews = ref.watch(tutorReviewsProvider(tutor.id));
 
     // Resolve the canonical city value (e.g. "Doha, QA") to its name in the
     // current app language, falling back to the raw value if not in the list.
@@ -65,6 +81,7 @@ class TutorProfileSheet extends ConsumerWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
+        controller: scrollController,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
           AppSpacing.md,
@@ -176,6 +193,52 @@ class TutorProfileSheet extends ConsumerWidget {
               Text(tutor.bio, style: AppTypography.body.copyWith(height: 1.5)),
             ],
 
+            if (hasLinkedIn) ...[
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: const _LinkedInMark(),
+                  label: Text(l10n.viewLinkedinProfile),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final opened = await openLinkedInProfile(tutor.linkedinUrl);
+                    if (!opened) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.linkedinOpenError)),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ],
+
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Text(l10n.reviews(tutor.reviewCount), style: AppTypography.h3),
+                const Spacer(),
+                StarRating(rating: tutor.rating),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            if (asyncReviews.isLoading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: CircularProgressIndicator(
+                    color: AppColors.primary,
+                    strokeWidth: 2,
+                  ),
+                ),
+              )
+            else if (!asyncReviews.hasError)
+              for (final review
+                  in asyncReviews.valueOrNull ?? const <Review>[]) ...[
+                _TutorReviewTile(review: review),
+                const SizedBox(height: AppSpacing.xl),
+              ],
+
             const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
@@ -224,6 +287,97 @@ class TutorProfileSheet extends ConsumerWidget {
   }
 }
 
+class _TutorReviewTile extends ConsumerWidget {
+  const _TutorReviewTile({required this.review});
+
+  final Review review;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final auth = ref.watch(authProvider);
+    final canReport = auth.isAuthenticated && review.authorId != auth.user?.id;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: AppColors.surfaceAlt,
+              child: Text(
+                review.author.characters.first,
+                style: AppTypography.label,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(review.author, style: AppTypography.label),
+                  Text(
+                    l10n.monthsAgo(review.monthsAgo),
+                    style: AppTypography.small,
+                  ),
+                ],
+              ),
+            ),
+            StarRating(rating: review.rating.toDouble()),
+            if (canReport)
+              PopupMenuButton<String>(
+                icon: const Icon(
+                  Icons.more_vert,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
+                padding: EdgeInsets.zero,
+                onSelected: (_) async {
+                  try {
+                    await ref
+                        .read(tutorReviewRepositoryProvider)
+                        .report(review.id);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.reviewReported),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  } on ReviewException catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(e.message),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'report',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.flag_outlined, size: 18),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(l10n.reportReview),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        if (review.text.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(review.text, style: AppTypography.body.copyWith(height: 1.4)),
+        ],
+      ],
+    );
+  }
+}
+
 class _AvatarFallback extends StatelessWidget {
   const _AvatarFallback();
 
@@ -234,6 +388,32 @@ class _AvatarFallback extends StatelessWidget {
       height: 72,
       color: AppColors.surfaceAlt,
       child: const Icon(Icons.person_outline, color: AppColors.textTertiary),
+    );
+  }
+}
+
+class _LinkedInMark extends StatelessWidget {
+  const _LinkedInMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A66C2),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: const Text(
+        'in',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          height: 1,
+        ),
+      ),
     );
   }
 }

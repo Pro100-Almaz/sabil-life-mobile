@@ -340,6 +340,12 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get saved;
 
+  /// No description provided for @savedToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to favorites'**
+  String get savedToFavorites;
+
   /// No description provided for @noFavorites.
   ///
   /// In en, this message translates to:
@@ -670,6 +676,24 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get password;
 
+  /// No description provided for @passwordRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters, not all numbers, not a common password'**
+  String get passwordRequirements;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordTooShort;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get emailInvalid;
+
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
@@ -805,7 +829,7 @@ abstract class AppLocalizations {
   /// No description provided for @inquiryComposerHint.
   ///
   /// In en, this message translates to:
-  /// **'Tell the provider a bit about your child and what you\'re looking for.'**
+  /// **'Tell the tutor a bit about yourself or the student, and what you\'re looking for.'**
   String get inquiryComposerHint;
 
   /// No description provided for @send.
@@ -1540,6 +1564,18 @@ abstract class AppLocalizations {
   /// **'Review deleted'**
   String get reviewDeleted;
 
+  /// No description provided for @reportReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Report review'**
+  String get reportReview;
+
+  /// No description provided for @reviewReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reported. Thank you.'**
+  String get reviewReported;
+
   /// No description provided for @shareExperience.
   ///
   /// In en, this message translates to:
@@ -1593,6 +1629,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request to become a masterclass provider'**
   String get requestMasterclassProvider;
+
+  /// No description provided for @continueWithCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to CV submission'**
+  String get continueWithCv;
+
+  /// No description provided for @submitCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your CV'**
+  String get submitCv;
+
+  /// No description provided for @masterclassCvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include your CV with your application'**
+  String get masterclassCvTitle;
+
+  /// No description provided for @masterclassCvInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'A CV is required to apply as a masterclass provider. Upload one PDF file; other file formats are not accepted.'**
+  String get masterclassCvInstructions;
+
+  /// No description provided for @choosePdfCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose CV (PDF only)'**
+  String get choosePdfCv;
+
+  /// No description provided for @cvRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select your CV in PDF format.'**
+  String get cvRequired;
+
+  /// No description provided for @cvPdfOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF files are accepted.'**
+  String get cvPdfOnly;
+
+  /// No description provided for @submitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit application'**
+  String get submitApplication;
 
   /// No description provided for @masterclassRequestSent.
   ///
@@ -1869,6 +1953,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Degrees & Certificates'**
   String get credentialsHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we’ll send you a 6-digit password reset code.'**
+  String get forgotPasswordHint;
+
+  /// No description provided for @sendResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset code'**
+  String get sendResetCode;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordResetSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been reset. You can now sign in.'**
+  String get passwordResetSuccessful;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @fieldRegistrationUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration link'**
+  String get fieldRegistrationUrl;
+
+  /// No description provided for @fieldRegistrationUrlOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — users will open this link to register'**
+  String get fieldRegistrationUrlOptional;
+
+  /// No description provided for @invalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid URL'**
+  String get invalidUrl;
+
+  /// No description provided for @registerForMasterclass.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get registerForMasterclass;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @passwordChangedSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Please sign in again.'**
+  String get passwordChangedSignInAgain;
+
+  /// No description provided for @joinMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Join meeting'**
+  String get joinMeeting;
+
+  /// No description provided for @meetingLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the meeting link'**
+  String get meetingLinkError;
+
+  /// No description provided for @eventScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Masterclass schedule'**
+  String get eventScheduleTitle;
+
+  /// No description provided for @eventTypePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a one-time event or an ongoing masterclass?'**
+  String get eventTypePrompt;
+
+  /// No description provided for @eventOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time event'**
+  String get eventOneTime;
+
+  /// No description provided for @eventOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get eventOngoing;
+
+  /// No description provided for @eventTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an event type'**
+  String get eventTypeRequired;
+
+  /// No description provided for @oneTimeEventWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a one-time event?'**
+  String get oneTimeEventWarningTitle;
+
+  /// No description provided for @oneTimeEventWarningMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'One hour after its scheduled start, this masterclass will no longer be shown publicly and will return to Draft.'**
+  String get oneTimeEventWarningMessage;
+
+  /// No description provided for @chooseEventDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get chooseEventDateTime;
+
+  /// No description provided for @futureEventDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time in the future'**
+  String get futureEventDateRequired;
+
+  /// No description provided for @pauseProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop tutoring'**
+  String get pauseProfile;
+
+  /// No description provided for @activateProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tutoring'**
+  String get activateProfile;
+
+  /// No description provided for @activateAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Profile?'**
+  String get activateAlert;
+
+  /// No description provided for @activateAlertLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile will be visible to clients and you will start recieving new inquiries.'**
+  String get activateAlertLong;
+
+  /// No description provided for @pauseAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause Teaching?'**
+  String get pauseAlert;
+
+  /// No description provided for @pauseAlertLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile will no longer appear to clients and you will not receive new inquiries.'**
+  String get pauseAlertLong;
+
+  /// No description provided for @profileActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tutor profile has been activated.'**
+  String get profileActivated;
+
+  /// No description provided for @profilePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tutor profile has been paused.'**
+  String get profilePaused;
+
+  /// No description provided for @linkedinUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'LinkedIn profile URL'**
+  String get linkedinUrl;
+
+  /// No description provided for @linkedinUrlOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — https://www.linkedin.com/in/your-profile'**
+  String get linkedinUrlOptional;
+
+  /// No description provided for @invalidLinkedinUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid LinkedIn profile URL.'**
+  String get invalidLinkedinUrl;
+
+  /// No description provided for @viewLinkedinProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View LinkedIn profile'**
+  String get viewLinkedinProfile;
+
+  /// No description provided for @linkedinOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the LinkedIn profile.'**
+  String get linkedinOpenError;
+
+  /// No description provided for @contactInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact information'**
+  String get contactInformation;
+
+  /// No description provided for @contactInformationOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — add up to 20 ways for users to contact you'**
+  String get contactInformationOptional;
+
+  /// No description provided for @contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get contacts;
+
+  /// No description provided for @websitesAndSocialNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Websites and social networks'**
+  String get websitesAndSocialNetworks;
+
+  /// No description provided for @contactType.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact type'**
+  String get contactType;
+
+  /// No description provided for @contactValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details or link'**
+  String get contactValue;
+
+  /// No description provided for @contactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (optional)'**
+  String get contactLabel;
+
+  /// No description provided for @contactLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Reception'**
+  String get contactLabelHint;
+
+  /// No description provided for @addContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get addContact;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @contactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get contactPhone;
+
+  /// No description provided for @contactWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get contactWebsite;
+
+  /// No description provided for @contactWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsApp;
+
+  /// No description provided for @contactInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get contactInstagram;
+
+  /// No description provided for @contactTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get contactTelegram;
+
+  /// No description provided for @contactInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get contactInvalidPhone;
+
+  /// No description provided for @contactOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open this contact'**
+  String get contactOpenError;
+
+  /// No description provided for @duplicateContact.
+  ///
+  /// In en, this message translates to:
+  /// **'The same contact cannot be added more than once'**
+  String get duplicateContact;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import '../../core/state/provider_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/util/listing_contact.dart';
 import '../../data/mock/mock_home.dart';
 import '../../data/models/listing.dart';
 import '../../shared/widgets/app_button.dart';
@@ -47,8 +48,12 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
   final _existingImages = <ListingImage>[];
   final _removedImageIds = <String>{};
   final _url = TextEditingController();
+  final _registrationUrl = TextEditingController();
+  final _contacts = <_ContactInput>[];
 
   bool _isOnline = true;
+  MasterclassEventType? _eventType;
+  DateTime? _startsAt;
   bool _saving = false;
   bool _showErrors = false;
   LatLng _pickedLocation = mockHome;
@@ -67,6 +72,7 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
     _title.addListener(_onRequiredChanged);
     _subtitle.addListener(_onRequiredChanged);
     _url.addListener(_onRequiredChanged);
+    _registrationUrl.addListener(_onRequiredChanged);
     _neighborhood.addListener(_onRequiredChanged);
 
     final l = _existing;
@@ -84,6 +90,18 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
       _pickedLocation = LatLng(l.lat, l.lng);
       _isOnline = l.isOnline;
       _url.text = l.meetingUrl;
+      _registrationUrl.text = l.registrationUrl;
+      for (final contact in l.contacts) {
+        _contacts.add(
+          _ContactInput(
+            type: contact.type,
+            value: contact.value,
+            label: contact.label,
+          ),
+        );
+      }
+      _eventType = l.eventType;
+      _startsAt = l.startsAt;
     }
     if (_highlights.isEmpty) _highlights.add(TextEditingController());
   }
@@ -96,6 +114,10 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
     _price.dispose();
     _description.dispose();
     _url.dispose();
+    _registrationUrl.dispose();
+    for (final contact in _contacts) {
+      contact.dispose();
+    }
     for (final c in _highlights) {
       c.dispose();
     }
@@ -114,15 +136,133 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
     });
   }
 
+  bool _isValidOptionalUrl(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return true;
+
+    final uri = Uri.tryParse(trimmed);
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
+
+  String _contactTypeLabel(AppLocalizations l10n, ListingContactType type) {
+    return switch (type) {
+      ListingContactType.phone => l10n.contactPhone,
+      ListingContactType.email => l10n.email,
+      ListingContactType.website => l10n.contactWebsite,
+      ListingContactType.whatsapp => l10n.contactWhatsApp,
+      ListingContactType.instagram => l10n.contactInstagram,
+      ListingContactType.telegram => l10n.contactTelegram,
+    };
+  }
+
+  String? _contactError(AppLocalizations l10n, _ContactInput contact) {
+    return switch (validateListingContact(contact.type, contact.value.text)) {
+      'required' => l10n.fieldRequired,
+      'email' => l10n.emailInvalid,
+      'phone' => l10n.contactInvalidPhone,
+      'url' => l10n.invalidUrl,
+      _ => null,
+    };
+  }
+
+  bool get _hasDuplicateContacts {
+    final seen = <String>{};
+    for (final contact in _contacts) {
+      final value = contact.value.text.trim().toLowerCase();
+      if (value.isEmpty) continue;
+      final identity = '${contact.type.name}:$value';
+      if (!seen.add(identity)) return true;
+    }
+    return false;
+  }
+
+  Future<void> _chooseEventType(MasterclassEventType eventType) async {
+    if (eventType == MasterclassEventType.oneTime &&
+        _eventType != MasterclassEventType.oneTime) {
+      final l10n = AppLocalizations.of(context)!;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.oneTimeEventWarningTitle),
+          content: Text(l10n.oneTimeEventWarningMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.continueLabel),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _eventType = eventType);
+  }
+
+  Future<void> _chooseStartDateTime() async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final lastDate = DateTime(now.year + 5, 12, 31);
+    var initial = _startsAt ?? now.add(const Duration(days: 1));
+    if (initial.isBefore(firstDate)) {
+      initial = now.add(const Duration(days: 1));
+    } else if (initial.isAfter(lastDate)) {
+      initial = lastDate;
+    }
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (date == null || !mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null || !mounted) return;
+
+    setState(() {
+      _startsAt = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+    });
+  }
+
   Future<void> _save({required bool submitForReview}) async {
     final user = ref.read(authProvider).user;
     final missingCore =
         _title.text.trim().isEmpty || _subtitle.text.trim().isEmpty;
     final missingUrl = _isOnline && _url.text.trim().isEmpty;
     final missingLocation = !_isOnline && _neighborhood.text.trim().isEmpty;
+    final invalidRegistrationUrl = !_isValidOptionalUrl(_registrationUrl.text);
+    final invalidContacts = _contacts.any(
+      (contact) =>
+          validateListingContact(contact.type, contact.value.text) != null,
+    );
+    final missingEventType = _eventType == null;
+    final invalidStartsAt =
+        _startsAt == null || !_startsAt!.isAfter(DateTime.now());
 
     if (user == null) return;
-    if (missingCore || missingLocation || missingUrl) {
+    if (missingCore ||
+        missingLocation ||
+        missingUrl ||
+        invalidRegistrationUrl ||
+        invalidContacts ||
+        _hasDuplicateContacts ||
+        missingEventType ||
+        invalidStartsAt) {
       final l10n = AppLocalizations.of(context)!;
       setState(() => _showErrors = true);
       ScaffoldMessenger.of(
@@ -176,6 +316,18 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
         status: ListingStatus.draft,
         isOnline: _isOnline,
         meetingUrl: _isOnline ? _url.text.trim() : '',
+        registrationUrl: _registrationUrl.text.trim(),
+        contacts: [
+          for (var index = 0; index < _contacts.length; index++)
+            ListingContact(
+              type: _contacts[index].type,
+              value: _contacts[index].value.text.trim(),
+              label: _contacts[index].label.text.trim(),
+              position: index,
+            ),
+        ],
+        eventType: _eventType!,
+        startsAt: () => _startsAt,
       );
 
       // 1. Save the listing fields (images are managed separately). Create
@@ -221,6 +373,67 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           children: [
+            Text(l10n.eventScheduleTitle, style: AppTypography.h3),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.eventTypePrompt, style: AppTypography.body),
+            const SizedBox(height: AppSpacing.md),
+            SegmentedButton<MasterclassEventType>(
+              style: SegmentedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                selectedForegroundColor: Colors.white,
+                selectedBackgroundColor: AppColors.primary,
+              ),
+              segments: [
+                ButtonSegment(
+                  value: MasterclassEventType.oneTime,
+                  icon: const Icon(Icons.event_outlined),
+                  label: Text(l10n.eventOneTime),
+                ),
+                ButtonSegment(
+                  value: MasterclassEventType.ongoing,
+                  icon: const Icon(Icons.event_repeat_outlined),
+                  label: Text(l10n.eventOngoing),
+                ),
+              ],
+              selected: _eventType == null ? {} : {_eventType!},
+              emptySelectionAllowed: true,
+              onSelectionChanged: (selection) {
+                if (selection.isNotEmpty) {
+                  _chooseEventType(selection.first);
+                }
+              },
+            ),
+            if (_showErrors && _eventType == null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.eventTypeRequired,
+                style: AppTypography.caption.copyWith(color: AppColors.primary),
+              ),
+            ],
+            if (_eventType != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton.icon(
+                onPressed: _chooseStartDateTime,
+                icon: const Icon(Icons.schedule_outlined),
+                label: Text(
+                  _startsAt == null
+                      ? l10n.chooseEventDateTime
+                      : '${MaterialLocalizations.of(context).formatFullDate(_startsAt!)} · ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(_startsAt!))}',
+                ),
+              ),
+              if (_showErrors &&
+                  (_startsAt == null ||
+                      !_startsAt!.isAfter(DateTime.now()))) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.futureEventDateRequired,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ],
+            const SizedBox(height: AppSpacing.xxl),
             //Title
             TextField(
               controller: _title,
@@ -331,6 +544,119 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
             ],
+            TextField(
+              controller: _registrationUrl,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l10n.fieldRegistrationUrl,
+                hintText: 'https://example.com/register',
+                helperText: l10n.fieldRegistrationUrlOptional,
+                errorText:
+                    _showErrors && !_isValidOptionalUrl(_registrationUrl.text)
+                    ? l10n.invalidUrl
+                    : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.contactInformation, style: AppTypography.h3),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.contactInformationOptional, style: AppTypography.caption),
+            const SizedBox(height: AppSpacing.md),
+            for (var index = 0; index < _contacts.length; index++) ...[
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<ListingContactType>(
+                            initialValue: _contacts[index].type,
+                            decoration: InputDecoration(
+                              labelText: l10n.contactType,
+                            ),
+                            items: [
+                              for (final type in ListingContactType.values)
+                                DropdownMenuItem(
+                                  value: type,
+                                  child: Text(_contactTypeLabel(l10n, type)),
+                                ),
+                            ],
+                            onChanged: (type) {
+                              if (type != null) {
+                                setState(() => _contacts[index].type = type);
+                              }
+                            },
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.remove,
+                          onPressed: () => setState(() {
+                            final contact = _contacts.removeAt(index);
+                            contact.dispose();
+                          }),
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextField(
+                      controller: _contacts[index].value,
+                      keyboardType: switch (_contacts[index].type) {
+                        ListingContactType.phone => TextInputType.phone,
+                        ListingContactType.email => TextInputType.emailAddress,
+                        _ => TextInputType.url,
+                      },
+                      autocorrect: false,
+                      onChanged: (_) {
+                        if (_showErrors) setState(() {});
+                      },
+                      decoration: InputDecoration(
+                        labelText: l10n.contactValue,
+                        hintText: switch (_contacts[index].type) {
+                          ListingContactType.phone => '+974 5555 1234',
+                          ListingContactType.email => 'hello@example.com',
+                          _ => 'https://example.com',
+                        },
+                        errorText: _showErrors
+                            ? _contactError(l10n, _contacts[index])
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextField(
+                      controller: _contacts[index].label,
+                      decoration: InputDecoration(
+                        labelText: l10n.contactLabel,
+                        hintText: l10n.contactLabelHint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            OutlinedButton.icon(
+              onPressed: _contacts.length >= 20
+                  ? null
+                  : () => setState(() => _contacts.add(_ContactInput())),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.addContact),
+            ),
+            if (_showErrors && _hasDuplicateContacts) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.duplicateContact,
+                style: AppTypography.caption.copyWith(color: AppColors.primary),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _price,
               keyboardType: TextInputType.number,
@@ -605,5 +931,23 @@ class _RepeatableSection extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _ContactInput {
+  _ContactInput({
+    this.type = ListingContactType.phone,
+    String value = '',
+    String label = '',
+  }) : value = TextEditingController(text: value),
+       label = TextEditingController(text: label);
+
+  ListingContactType type;
+  final TextEditingController value;
+  final TextEditingController label;
+
+  void dispose() {
+    value.dispose();
+    label.dispose();
   }
 }

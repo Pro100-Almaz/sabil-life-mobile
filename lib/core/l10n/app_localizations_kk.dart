@@ -133,6 +133,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get saved => 'Сақталды';
 
   @override
+  String get savedToFavorites => 'Таңдаулыларға сақталды';
+
+  @override
   String get noFavorites => 'Әзірге ештеңе сақталмаған';
 
   @override
@@ -320,6 +323,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get password => 'Құпиясөз';
 
   @override
+  String get passwordRequirements =>
+      'Кемінде 8 таңба, тек сандардан тұрмауы керек, кең тараған құпиясөз болмауы керек';
+
+  @override
+  String get passwordTooShort => 'Құпиясөз кемінде 8 таңбадан тұруы керек';
+
+  @override
+  String get emailInvalid => 'Жарамды электрондық пошта мекенжайын енгізіңіз';
+
+  @override
   String get fullName => 'Толық аты-жөні';
 
   @override
@@ -393,7 +406,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get inquiryComposerHint =>
-      'Балаңыз және не іздеп жатқаныңыз туралы қысқаша айтыңыз.';
+      'Репетиторға өзіңіз немесе оқушы жайлы, және не іздеп жүргеніңізді аздап айтып беріңіз.';
 
   @override
   String get send => 'Жіберу';
@@ -783,6 +796,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get reviewDeleted => 'Пікір жойылды';
 
   @override
+  String get reportReview => 'Пікірге шағымдану';
+
+  @override
+  String get reviewReported => 'Шағым жіберілді. Рақмет.';
+
+  @override
   String get shareExperience => 'Тәжірибеңізбен бөлісіңіз…';
 
   @override
@@ -811,6 +830,31 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get requestMasterclassProvider =>
       'Шеберлік сыныбы ұйымдастырушысы болуға өтініш беру';
+
+  @override
+  String get continueWithCv => 'Түйіндемені жіберуге өту';
+
+  @override
+  String get submitCv => 'Түйіндемеңізді жіберіңіз';
+
+  @override
+  String get masterclassCvTitle => 'Өтінішіңізге түйіндемеңізді қосыңыз';
+
+  @override
+  String get masterclassCvInstructions =>
+      'Шеберлік сыныбының ұйымдастырушысы болу үшін түйіндеме қажет. Бір PDF файлын жүктеңіз; басқа форматтар қабылданбайды.';
+
+  @override
+  String get choosePdfCv => 'Түйіндемені таңдаңыз (тек PDF)';
+
+  @override
+  String get cvRequired => 'Түйіндемеңізді PDF форматында таңдаңыз.';
+
+  @override
+  String get cvPdfOnly => 'Тек PDF файлдары қабылданады.';
+
+  @override
+  String get submitApplication => 'Өтінішті жіберу';
 
   @override
   String get masterclassRequestSent =>
@@ -959,4 +1003,189 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get credentialsHint => 'Дәрежесі мен Cертификаттары';
+
+  @override
+  String get forgotPassword => 'Құпиясөзді ұмыттыңыз ба?';
+
+  @override
+  String get forgotPasswordHint =>
+      'Электрондық поштаңызды енгізіңіз, біз құпиясөзді қалпына келтіруге арналған 6 таңбалы код жібереміз.';
+
+  @override
+  String get sendResetCode => 'Кодты жіберу';
+
+  @override
+  String get resetPassword => 'Құпиясөзді қалпына келтіру';
+
+  @override
+  String get newPassword => 'Жаңа құпиясөз';
+
+  @override
+  String get confirmNewPassword => 'Жаңа құпиясөзді растаңыз';
+
+  @override
+  String get passwordsDoNotMatch => 'Құпиясөздер сәйкес келмейді';
+
+  @override
+  String get passwordResetSuccessful =>
+      'Құпиясөз өзгертілді. Енді жүйеге кіре аласыз.';
+
+  @override
+  String get backToSignIn => 'Кіру бетіне оралу';
+
+  @override
+  String get fieldRegistrationUrl => 'Тіркелу сілтемесі';
+
+  @override
+  String get fieldRegistrationUrlOptional =>
+      'Міндетті емес — пайдаланушылар тіркелу үшін осы сілтемені ашады';
+
+  @override
+  String get invalidUrl => 'Жарамды сілтемені енгізіңіз';
+
+  @override
+  String get registerForMasterclass => 'Тіркелу';
+
+  @override
+  String get changePassword => 'Құпиясөзді өзгерту';
+
+  @override
+  String get currentPassword => 'Ағымдағы құпиясөз';
+
+  @override
+  String get passwordChangedSignInAgain =>
+      'Құпиясөз өзгертілді. Қайта кіріңіз.';
+
+  @override
+  String get joinMeeting => 'Кездесуге қосылу';
+
+  @override
+  String get meetingLinkError => 'Кездесу сілтемесін ашу мүмкін болмады';
+
+  @override
+  String get eventScheduleTitle => 'Мастер-класс кестесі';
+
+  @override
+  String get eventTypePrompt =>
+      'Бұл бір реттік іс-шара ма, әлде тұрақты мастер-класс па?';
+
+  @override
+  String get eventOneTime => 'Бір реттік іс-шара';
+
+  @override
+  String get eventOngoing => 'Тұрақты';
+
+  @override
+  String get eventTypeRequired => 'Іс-шара түрін таңдаңыз';
+
+  @override
+  String get oneTimeEventWarningTitle => 'Бір реттік іс-шара жасау керек пе?';
+
+  @override
+  String get oneTimeEventWarningMessage =>
+      'Белгіленген уақыттан бір сағат өткен соң мастер-класс көпшілікке көрсетілмейді және нобай күйіне қайтарылады.';
+
+  @override
+  String get chooseEventDateTime => 'Күні мен уақытын таңдаңыз';
+
+  @override
+  String get futureEventDateRequired => 'Болашақ күн мен уақытты таңдаңыз';
+
+  @override
+  String get pauseProfile => 'Сабақтарды тоқтату';
+
+  @override
+  String get activateProfile => 'Сабақтарды жалғастыру';
+
+  @override
+  String get activateAlert => 'Профайлды қосу?';
+
+  @override
+  String get activateAlertLong =>
+      'Сіздің профиліңіз клиенттерге көрінеді және сізге жаңа сұраныстар келе бастайды.';
+
+  @override
+  String get pauseAlert => 'Профайлды тоқтату?';
+
+  @override
+  String get pauseAlertLong =>
+      'Сіздің профиліңіз енді клиенттерге көрінбейді және жаңа сұраныстар келмейді.';
+
+  @override
+  String get profileActivated => 'Сіздің репетиторлық профиліңіз іске қосылды.';
+
+  @override
+  String get profilePaused => 'Сіздің репетиторлық профиліңіз тоқтатылды.';
+
+  @override
+  String get linkedinUrl => 'LinkedIn профилінің сілтемесі';
+
+  @override
+  String get linkedinUrlOptional =>
+      'Міндетті емес — https://www.linkedin.com/in/your-profile';
+
+  @override
+  String get invalidLinkedinUrl =>
+      'Жарамды LinkedIn профиль сілтемесін енгізіңіз.';
+
+  @override
+  String get viewLinkedinProfile => 'LinkedIn профилін ашу';
+
+  @override
+  String get linkedinOpenError => 'LinkedIn профилін ашу мүмкін болмады.';
+
+  @override
+  String get contactInformation => 'Байланыс ақпараты';
+
+  @override
+  String get contactInformationOptional =>
+      'Міндетті емес — 20-ға дейін байланыс тәсілін қосыңыз';
+
+  @override
+  String get contacts => 'Байланыстар';
+
+  @override
+  String get websitesAndSocialNetworks => 'Веб-сайттар және әлеуметтік желілер';
+
+  @override
+  String get contactType => 'Байланыс түрі';
+
+  @override
+  String get contactValue => 'Байланыс деректері немесе сілтеме';
+
+  @override
+  String get contactLabel => 'Атауы (міндетті емес)';
+
+  @override
+  String get contactLabelHint => 'Мысалы: Қабылдау бөлімі';
+
+  @override
+  String get addContact => 'Байланыс қосу';
+
+  @override
+  String get remove => 'Жою';
+
+  @override
+  String get contactPhone => 'Телефон';
+
+  @override
+  String get contactWebsite => 'Веб-сайт';
+
+  @override
+  String get contactWhatsApp => 'WhatsApp';
+
+  @override
+  String get contactInstagram => 'Instagram';
+
+  @override
+  String get contactTelegram => 'Telegram';
+
+  @override
+  String get contactInvalidPhone => 'Жарамды телефон нөмірін енгізіңіз';
+
+  @override
+  String get contactOpenError => 'Бұл байланысты ашу мүмкін болмады';
+
+  @override
+  String get duplicateContact => 'Бір байланысты бірнеше рет қосуға болмайды';
 }

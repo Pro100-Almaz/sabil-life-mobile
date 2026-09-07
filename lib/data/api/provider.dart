@@ -70,13 +70,20 @@ class HttpProviderRepository implements ProviderRepository {
 
   @override
   Future<ProviderVerification> requestVerification(
-    UserRole providerType,
-  ) async {
+    UserRole providerType, {
+    String? cvPath,
+  }) async {
     try {
-      final response = await _dio.post(
-        '/provider/verify/',
-        data: {'provider_type': providerType.verifyPathSegment},
-      );
+      final data = FormData.fromMap({
+        'provider_type': providerType.verifyPathSegment,
+        if (providerType == UserRole.masterclass) 'ai_processing_consent': true,
+        if (cvPath != null)
+          'cv': await MultipartFile.fromFile(
+            cvPath,
+            filename: cvPath.split('/').last,
+          ),
+      });
+      final response = await _dio.post('/provider/verify/', data: data);
       return _parseVerification(
         Map<String, dynamic>.from(response.data as Map),
       );
@@ -110,6 +117,9 @@ class HttpProviderRepository implements ProviderRepository {
       providerType: _parseRole(d['provider_type'] as String?),
       status: VerificationStatusX.fromBackend(d['status'] as String?),
       comment: d['comment'] as String? ?? '',
+      aiScreeningStatus: AiScreeningStatusX.fromBackend(
+        d['ai_screening_status'] as String?,
+      ),
       createdAt: _parseDate(d['created_at']),
       updatedAt: _parseDate(d['updated_at']),
     );
@@ -126,9 +136,11 @@ class HttpProviderRepository implements ProviderRepository {
     List<String>? languages,
     int? yearsExperience,
     String? credentials,
+    String? linkedinUrl,
     String? avatarUrl,
     bool? trialAvailable,
     String? city,
+    ProviderProfileState? status,
   }) {
     final payload = <String, dynamic>{};
     if (displayName != null) payload['display_name'] = displayName;
@@ -141,9 +153,11 @@ class HttpProviderRepository implements ProviderRepository {
     if (languages != null) payload['languages'] = languages;
     if (yearsExperience != null) payload['years_experience'] = yearsExperience;
     if (credentials != null) payload['credentials'] = credentials;
+    if (linkedinUrl != null) payload['linkedin_url'] = linkedinUrl;
     if (avatarUrl != null) payload['avatar_url'] = avatarUrl;
     if (trialAvailable != null) payload['trial_available'] = trialAvailable;
     if (city != null) payload['city'] = city;
+    if (status != null) payload['status'] = status.backendKey;
     return payload;
   }
 
@@ -159,6 +173,7 @@ class HttpProviderRepository implements ProviderRepository {
     List<String>? languages,
     int? yearsExperience,
     String? credentials,
+    String? linkedinUrl,
     String? avatarUrl,
     bool? trialAvailable,
     String? city,
@@ -174,6 +189,7 @@ class HttpProviderRepository implements ProviderRepository {
       languages: languages,
       yearsExperience: yearsExperience,
       credentials: credentials,
+      linkedinUrl: linkedinUrl,
       avatarUrl: avatarUrl,
       trialAvailable: trialAvailable,
       city: city,
@@ -201,9 +217,11 @@ class HttpProviderRepository implements ProviderRepository {
     List<String>? languages,
     int? yearsExperience,
     String? credentials,
+    String? linkedinUrl,
     String? avatarUrl,
     bool? trialAvailable,
     String? city,
+    ProviderProfileState? status,
   }) async {
     final payload = _buildTutorPayload(
       displayName: displayName,
@@ -216,9 +234,11 @@ class HttpProviderRepository implements ProviderRepository {
       languages: languages,
       yearsExperience: yearsExperience,
       credentials: credentials,
+      linkedinUrl: linkedinUrl,
       avatarUrl: avatarUrl,
       trialAvailable: trialAvailable,
       city: city,
+      status: status,
     );
     try {
       final response = await _dio.patch(
@@ -250,13 +270,22 @@ class HttpProviderRepository implements ProviderRepository {
       languages: List<String>.from((d['languages'] as List?) ?? []),
       yearsExperience: (d['years_experience'] as num?)?.toInt() ?? 0,
       credentials: d['credentials'] as String? ?? '',
+      linkedinUrl: d['linkedin_url'] as String? ?? '',
       avatarUrl: d['avatar_url'] as String? ?? '',
       trialAvailable: d['trial_available'] as bool? ?? false,
       city: d['city'] as String? ?? '',
       createdAt: _parseDate(d['created_at']),
       updatedAt: _parseDate(d['updated_at']),
+      status: _parseState(d['status'] as String?),
     );
   }
+
+  ProviderProfileState _parseState(String? raw) => switch (raw?.toUpperCase()) {
+    'ACTIVE' => ProviderProfileState.active,
+    'PAUSED' => ProviderProfileState.paused,
+    'DELETED' => ProviderProfileState.deleted,
+    _ => ProviderProfileState.active,
+  };
 
   UserRole _parseRole(String? raw) => switch (raw?.toUpperCase()) {
     'TUTOR' => UserRole.tutor,
@@ -489,6 +518,7 @@ class HttpProviderRepository implements ProviderRepository {
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   Map<String, dynamic> _serializeListing(Listing listing) {
+    final isMasterclass = listing.category == CategoryType.masterclasses;
     return {
       'title': listing.title,
       'category': ListingParser.serializeCategory(listing.category),
@@ -501,8 +531,26 @@ class HttpProviderRepository implements ProviderRepository {
       'description': listing.description,
       'highlights': listing.highlights,
       'is_featured': listing.isFeatured,
-      'is_online': listing.isOnline,
-      'meeting_url': listing.meetingUrl,
+      'is_online': isMasterclass && listing.isOnline,
+      'meeting_url': isMasterclass ? listing.meetingUrl : '',
+      'registration_url': isMasterclass ? listing.registrationUrl : '',
+      'contacts': [
+        for (var index = 0; index < listing.contacts.length; index++)
+          {
+            'contact_type': ListingParser.serializeContactType(
+              listing.contacts[index].type,
+            ),
+            'value': listing.contacts[index].value,
+            'label': listing.contacts[index].label,
+            'position': index,
+          },
+      ],
+      'event_type': ListingParser.serializeEventType(
+        isMasterclass ? listing.eventType : MasterclassEventType.ongoing,
+      ),
+      'starts_at': isMasterclass
+          ? listing.startsAt?.toUtc().toIso8601String()
+          : null,
     };
   }
 

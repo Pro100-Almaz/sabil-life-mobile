@@ -11,6 +11,7 @@ import '../../../core/state/provider_providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/util/linkedin.dart';
 import '../../../core/util/tutor_label.dart';
 import '../../../data/api/api_config.dart';
 import '../../../data/models/city.dart';
@@ -63,6 +64,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
   late final TextEditingController _rateCtrl;
   late final TextEditingController _availabilityCtrl;
   late final TextEditingController _credentialsCtrl;
+  late final TextEditingController _linkedinCtrl;
   late final TextEditingController _yearsCtrl;
   late final TextEditingController _customSubjectCtrl;
 
@@ -83,6 +85,8 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
 
   bool _saving = false;
   bool _showErrors = false;
+  bool _profilePaused = false;
+  bool _changingProfileStatus = false;
 
   /// Rebuild so inline errors clear as the user fills required fields.
   void _onRequiredChanged() {
@@ -107,13 +111,18 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
     _rateCtrl = TextEditingController();
     _availabilityCtrl = TextEditingController();
     _credentialsCtrl = TextEditingController();
+    _linkedinCtrl = TextEditingController();
     _yearsCtrl = TextEditingController();
     _customSubjectCtrl = TextEditingController();
     _rateCtrl.addListener(_onRequiredChanged);
     _yearsCtrl.addListener(_onRequiredChanged);
+    _linkedinCtrl.addListener(_onRequiredChanged);
 
     final p = widget.existingProfile;
-    if (p != null) _prefill(p);
+    if (p != null) {
+      _profilePaused = p.status == ProviderProfileState.paused;
+      _prefill(p);
+    }
   }
 
   void _prefill(ProviderProfile p) {
@@ -122,6 +131,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
     _rateCtrl.text = p.hourlyRateQar != null ? '${p.hourlyRateQar}' : '';
     _availabilityCtrl.text = p.availability;
     _credentialsCtrl.text = p.credentials;
+    _linkedinCtrl.text = p.linkedinUrl;
     _yearsCtrl.text = p.yearsExperience > 0 ? '${p.yearsExperience}' : '';
     _trialAvailable = p.trialAvailable;
     _avatarUrl = p.avatarUrl;
@@ -142,6 +152,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
     _rateCtrl.dispose();
     _availabilityCtrl.dispose();
     _credentialsCtrl.dispose();
+    _linkedinCtrl.dispose();
     _yearsCtrl.dispose();
     _customSubjectCtrl.dispose();
     super.dispose();
@@ -240,6 +251,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
         _rateCtrl.text.trim().isEmpty ||
         _yearsCtrl.text.trim().isEmpty ||
         _selectedLanguages.isEmpty ||
+        !isValidOptionalLinkedInUrl(_linkedinCtrl.text) ||
         (_cityRequired && _selectedCity == null)) {
       setState(() => _showErrors = true);
       ScaffoldMessenger.of(
@@ -273,6 +285,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
         languages: _selectedLanguages.toList(),
         yearsExperience: int.tryParse(_yearsCtrl.text.trim()) ?? 0,
         credentials: _credentialsCtrl.text.trim(),
+        linkedinUrl: _linkedinCtrl.text.trim(),
         avatarUrl: avatarUrl,
         trialAvailable: _trialAvailable,
         city: _selectedCity?.backendValue ?? '',
@@ -294,6 +307,62 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _changeTutorStatus() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _changingProfileStatus = true);
+    final nextStatus = _profilePaused
+        ? ProviderProfileState.active
+        : ProviderProfileState.paused;
+    try {
+      final repo = ref.read(providerRepositoryProvider);
+      await repo.updateTutorDetail(status: nextStatus);
+      if (!mounted) return;
+
+      setState(
+        () => _profilePaused = nextStatus == ProviderProfileState.paused,
+      );
+      ref.invalidate(tutorDetailForUserProvider(widget.userId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _profilePaused ? l10n.profilePaused : l10n.profileActivated,
+          ),
+        ),
+      );
+      if (widget.popOnSave && context.canPop()) context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) setState(() => _changingProfileStatus = false);
+    }
+  }
+
+  Future<bool> _showStatusChangeWarning({required bool activate}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(activate ? l10n.activateAlert : l10n.pauseAlert),
+        content: Text(activate ? l10n.activateAlertLong : l10n.pauseAlertLong),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(activate ? l10n.activateProfile : l10n.pauseProfile),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed ?? false;
   }
 
   /// Section header for a chip group; turns coral when the group is required
@@ -588,6 +657,19 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
         ),
         const SizedBox(height: AppSpacing.md),
 
+        // LinkedIn profile
+        _Field(
+          label: l10n.linkedinUrl,
+          controller: _linkedinCtrl,
+          hintText: l10n.linkedinUrlOptional,
+          keyboardType: TextInputType.url,
+          errorText:
+              _showErrors && !isValidOptionalLinkedInUrl(_linkedinCtrl.text)
+              ? l10n.invalidLinkedinUrl
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+
         // Bio
         _Field(
           label: l10n.bio,
@@ -635,6 +717,24 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
+        // Pausing/Activating the profile
+        if (widget.existingProfile != null) ...[
+          AppButton(
+            label: _profilePaused ? l10n.activateProfile : l10n.pauseProfile,
+            variant: AppButtonVariant.outlined,
+            expanded: true,
+            onPressed: () async {
+              if (_changingProfileStatus) return;
+              final confirmed = await _showStatusChangeWarning(
+                activate: _profilePaused,
+              );
+              if (!confirmed) return;
+              await _changeTutorStatus();
+            },
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: 40),
       ],
     );
   }

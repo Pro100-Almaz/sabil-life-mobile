@@ -69,6 +69,8 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
   void dispose() {
     final filter = _filter;
     Future.microtask(() {
+      // The whole ProviderScope may already be gone (app teardown).
+      if (!filter.mounted) return;
       filter.setQuery('');
       filter.setCategory(null);
       filter.resetFilters();

@@ -16,7 +16,7 @@ FLUTTER := fvm flutter
 DEFINE  := --dart-define-from-file=config
 
 .PHONY: run run-dev run-staging build-staging build-prod \
-        apk-dev appbundle-prod analyze format check test
+        apk-dev appbundle-prod analyze format check test screenshots
 
 # --- run (debug) ---------------------------------------------------------
 run: config/local.json
@@ -37,6 +37,14 @@ build-staging:   ; $(FLUTTER) build ipa $(DEFINE)/staging.json
 build-prod:      ; $(FLUTTER) build ipa $(DEFINE)/prod.json
 apk-dev:         ; $(FLUTTER) build apk $(DEFINE)/dev.json
 appbundle-prod:  ; $(FLUTTER) build appbundle $(DEFINE)/prod.json
+
+# App Store screenshots from live prod data on a booted simulator:
+#   make screenshots DEVICE=<simulator udid>   → build/screenshots/<udid>/*.png
+screenshots:
+	SHOT_DIR=build/screenshots/$(DEVICE) $(FLUTTER) drive \
+	  --driver=test_driver/integration_test.dart \
+	  --target=integration_test/app_store_screenshots_test.dart \
+	  -d $(DEVICE) $(DEFINE)/prod.json
 
 # --- housekeeping (per CLAUDE.md: 0 analyze errors + format) -------------
 analyze: ; $(FLUTTER) analyze

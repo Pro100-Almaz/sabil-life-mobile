@@ -7,6 +7,9 @@ final Uri privacyPolicyUri = Uri.parse(
   'https://docs.google.com/document/d/1oDxhVBO7CqQnHuXZh44HQ0LLXK-eK8Be/preview',
 );
 
+// ponytail: page must be live before resubmitting to App Review.
+final Uri termsUri = Uri.parse('https://sabil-life.com/terms');
+
 final Uri supportUri = Uri.parse('https://support.sabil-life.com/');
 
 /// Opens [uri] in the browser, telling the user if that isn't possible.

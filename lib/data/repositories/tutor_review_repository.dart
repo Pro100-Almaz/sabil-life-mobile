@@ -26,5 +26,5 @@ abstract class TutorReviewRepository {
   Future<void> delete(String reviewId);
 
   /// Report another user's tutor review for admin moderation.
-  Future<void> report(String reviewId);
+  Future<void> report(String reviewId, {String? reason});
 }

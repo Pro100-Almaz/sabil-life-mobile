@@ -799,7 +799,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reportReview => 'Пожаловаться на отзыв';
 
   @override
-  String get reviewReported => 'Жалоба отправлена. Спасибо.';
+  String get reviewReported =>
+      'Спасибо! Мы рассмотрим жалобу в течение 24 часов.';
 
   @override
   String get shareExperience => 'Поделитесь впечатлениями…';
@@ -1427,4 +1428,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNotice => 'Как мы обрабатываем ваши персональные данные:';
+
+  @override
+  String get termsOfUse => 'Условия использования';
+
+  @override
+  String get termsAgree =>
+      'Я принимаю Условия использования. Sabil Life не допускает недопустимый контент и оскорбительное поведение пользователей.';
+
+  @override
+  String get termsRequired =>
+      'Чтобы продолжить, примите Условия использования.';
+
+  @override
+  String get reportReasonTitle => 'Почему вы жалуетесь на этот отзыв?';
+
+  @override
+  String get reportReasonSpam => 'Спам';
+
+  @override
+  String get reportReasonOffensive => 'Оскорбления или разжигание ненависти';
+
+  @override
+  String get reportReasonHarassment => 'Травля или преследование';
+
+  @override
+  String get reportReasonSexual => 'Сексуальный контент';
+
+  @override
+  String get reportReasonFalse => 'Ложная информация';
+
+  @override
+  String get reportReasonOther => 'Другое';
+
+  @override
+  String blockUser(String name) {
+    return 'Заблокировать: $name';
+  }
+
+  @override
+  String get blockUserConfirm =>
+      'Вы больше не увидите отзывы этого пользователя, а наша команда получит уведомление.';
+
+  @override
+  String get block => 'Заблокировать';
+
+  @override
+  String get userBlocked => 'Пользователь заблокирован.';
 }

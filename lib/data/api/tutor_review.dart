@@ -46,7 +46,7 @@ class HttpTutorReviewRepository implements TutorReviewRepository {
       // Engagement gate / duplicate review: surfaced as a friendly message.
       final gate = _gateMessage(e);
       if (gate != null) throw ReviewException(gate);
-      throw StateError(_extractError(e));
+      throw _writeError(e);
     }
   }
 
@@ -68,7 +68,7 @@ class HttpTutorReviewRepository implements TutorReviewRepository {
     } on DioException catch (e) {
       final gate = _gateMessage(e);
       if (gate != null) throw ReviewException(gate);
-      throw StateError(_extractError(e));
+      throw _writeError(e);
     }
   }
 
@@ -84,9 +84,12 @@ class HttpTutorReviewRepository implements TutorReviewRepository {
   }
 
   @override
-  Future<void> report(String reviewId) async {
+  Future<void> report(String reviewId, {String? reason}) async {
     try {
-      await _dio.post('/tutor-reviews/$reviewId/report/');
+      await _dio.post(
+        '/tutor-reviews/$reviewId/report/',
+        data: {'reason': ?reason},
+      );
     } on DioException catch (e) {
       throw ReviewException(_extractError(e));
     }
@@ -123,6 +126,15 @@ class HttpTutorReviewRepository implements TutorReviewRepository {
     if (value is int) return value;
     if (value is double) return value.round();
     return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  /// 400/409 on create/update carry a user-facing message (engagement gate,
+  /// duplicate review, offensive-word filter under `text`).
+  Object _writeError(DioException e) {
+    final code = e.response?.statusCode;
+    return code == 400 || code == 409
+        ? ReviewException(_extractError(e))
+        : StateError(_extractError(e));
   }
 
   String _extractError(DioException e) {

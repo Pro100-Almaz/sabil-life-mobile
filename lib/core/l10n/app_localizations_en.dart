@@ -800,7 +800,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportReview => 'Report review';
 
   @override
-  String get reviewReported => 'Review reported. Thank you.';
+  String get reviewReported => 'Thanks — we\'ll review this within 24 hours.';
 
   @override
   String get shareExperience => 'Share your experience…';
@@ -1425,4 +1425,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNotice => 'See how we handle your personal data:';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get termsAgree =>
+      'I agree to the Terms of Use. Sabil Life has zero tolerance for objectionable content and abusive users.';
+
+  @override
+  String get termsRequired => 'Please accept the Terms of Use to continue.';
+
+  @override
+  String get reportReasonTitle => 'Why are you reporting this review?';
+
+  @override
+  String get reportReasonSpam => 'Spam';
+
+  @override
+  String get reportReasonOffensive => 'Offensive or hateful';
+
+  @override
+  String get reportReasonHarassment => 'Harassment';
+
+  @override
+  String get reportReasonSexual => 'Sexual content';
+
+  @override
+  String get reportReasonFalse => 'False information';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String blockUser(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String get blockUserConfirm =>
+      'You won\'t see this user\'s reviews anymore, and our team will be notified.';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get userBlocked => 'User blocked.';
 }

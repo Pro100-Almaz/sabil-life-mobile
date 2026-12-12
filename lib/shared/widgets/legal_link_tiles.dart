@@ -6,7 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/util/legal_links.dart';
 
-/// Privacy policy and support rows shared by both settings screens.
+/// Terms, privacy policy and support rows shared by both settings screens.
 class LegalLinkTiles extends StatelessWidget {
   const LegalLinkTiles({super.key});
 
@@ -14,6 +14,7 @@ class LegalLinkTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final links = [
+      (Icons.gavel_outlined, l10n.termsOfUse, termsUri),
       (Icons.privacy_tip_outlined, l10n.privacyPolicy, privacyPolicyUri),
       (Icons.help_outline, l10n.support, supportUri),
     ];

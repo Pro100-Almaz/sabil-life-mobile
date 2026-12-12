@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/state/auth_provider.dart';
 import '../../../core/state/city_providers.dart';
+import '../../../core/state/moderation_provider.dart';
 import '../../../core/state/provider_providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -15,8 +16,8 @@ import '../../../core/util/tutor_label.dart';
 import '../../../data/mock/mock_listings.dart';
 import '../../../data/models/review.dart';
 import '../../../data/models/tutor.dart';
-import '../../../data/repositories/review_repository.dart' show ReviewException;
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/review_moderation.dart';
 import '../../../shared/widgets/star_rating.dart';
 import 'tutor_inquire_cta.dart';
 import '../../provider_subscriptions/provider_follow_button.dart';
@@ -69,6 +70,7 @@ class TutorProfileSheet extends ConsumerWidget {
     final hasFacts =
         hasCredentials || hasLanguages || hasCity || centre != null;
     final asyncReviews = ref.watch(tutorReviewsProvider(tutor.id));
+    final moderation = ref.watch(moderationProvider);
 
     // Resolve the canonical city value (e.g. "Doha, QA") to its name in the
     // current app language, falling back to the raw value if not in the list.
@@ -240,7 +242,9 @@ class TutorProfileSheet extends ConsumerWidget {
               )
             else if (!asyncReviews.hasError)
               for (final review
-                  in asyncReviews.valueOrNull ?? const <Review>[]) ...[
+                  in (asyncReviews.valueOrNull ?? const <Review>[]).where(
+                    (r) => !moderation.hides(r),
+                  )) ...[
                 _TutorReviewTile(review: review),
                 const SizedBox(height: AppSpacing.xl),
               ],
@@ -342,40 +346,14 @@ class _TutorReviewTile extends ConsumerWidget {
                   color: AppColors.textSecondary,
                 ),
                 padding: EdgeInsets.zero,
-                onSelected: (_) async {
-                  try {
-                    await ref
-                        .read(tutorReviewRepositoryProvider)
-                        .report(review.id);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.reviewReported),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  } on ReviewException catch (e) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(e.message),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'report',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.flag_outlined, size: 18),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(l10n.reportReview),
-                      ],
-                    ),
-                  ),
-                ],
+                onSelected: (value) => handleReviewModeration(
+                  value,
+                  context: context,
+                  ref: ref,
+                  review: review,
+                  send: ref.read(tutorReviewRepositoryProvider).report,
+                ),
+                itemBuilder: (_) => reviewModerationMenuItems(l10n, review),
               ),
           ],
         ),

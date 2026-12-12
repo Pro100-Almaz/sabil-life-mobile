@@ -799,7 +799,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get reportReview => 'Пікірге шағымдану';
 
   @override
-  String get reviewReported => 'Шағым жіберілді. Рақмет.';
+  String get reviewReported => 'Рақмет! Шағымды 24 сағат ішінде қарастырамыз.';
 
   @override
   String get shareExperience => 'Тәжірибеңізбен бөлісіңіз…';
@@ -1428,4 +1428,50 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get privacyNotice => 'Жеке деректеріңізді қалай өңдейтініміз:';
+
+  @override
+  String get termsOfUse => 'Пайдалану шарттары';
+
+  @override
+  String get termsAgree =>
+      'Мен Пайдалану шарттарын қабылдаймын. Sabil Life орынсыз контент пен дөрекі пайдаланушыларға мүлдем жол бермейді.';
+
+  @override
+  String get termsRequired => 'Жалғастыру үшін Пайдалану шарттарын қабылдаңыз.';
+
+  @override
+  String get reportReasonTitle => 'Бұл пікірге неге шағымданасыз?';
+
+  @override
+  String get reportReasonSpam => 'Спам';
+
+  @override
+  String get reportReasonOffensive => 'Қорлау немесе өшпенділік';
+
+  @override
+  String get reportReasonHarassment => 'Қудалау';
+
+  @override
+  String get reportReasonSexual => 'Жыныстық сипаттағы контент';
+
+  @override
+  String get reportReasonFalse => 'Жалған ақпарат';
+
+  @override
+  String get reportReasonOther => 'Басқа';
+
+  @override
+  String blockUser(String name) {
+    return 'Бұғаттау: $name';
+  }
+
+  @override
+  String get blockUserConfirm =>
+      'Бұл пайдаланушының пікірлерін енді көрмейсіз, ал біздің команда хабарлама алады.';
+
+  @override
+  String get block => 'Бұғаттау';
+
+  @override
+  String get userBlocked => 'Пайдаланушы бұғатталды.';
 }

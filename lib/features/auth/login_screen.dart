@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/terms_consent_field.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -97,6 +98,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                TermsConsentField(enabled: !isBusy),
                 const SizedBox(height: AppSpacing.xl),
                 isBusy
                     ? const Center(

@@ -13,6 +13,7 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/state/auth_provider.dart';
 import '../../core/state/favorites_provider.dart';
 import '../../core/state/masterclass_provider.dart';
+import '../../core/state/moderation_provider.dart';
 import '../../core/state/provider_providers.dart';
 import '../../core/state/filter_provider.dart';
 import '../../core/theme/app_colors.dart';
@@ -28,6 +29,7 @@ import '../../data/mock/mock_masterclasses.dart';
 import '../../data/mock/mock_tutors.dart';
 import '../../data/models/tutor.dart';
 import '../../data/models/listing.dart';
+import '../../shared/widgets/review_moderation.dart';
 import '../../data/models/masterclass_info.dart';
 import '../../data/models/review.dart';
 import '../../data/repositories/favorites_repository.dart';
@@ -93,7 +95,10 @@ class _DetailBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final isSaved = ref.watch(favoritesProvider).contains(listing.id);
     final asyncReviews = ref.watch(listingReviewsProvider(listing.id));
-    final reviews = asyncReviews.valueOrNull ?? const <Review>[];
+    final moderation = ref.watch(moderationProvider);
+    final reviews = (asyncReviews.valueOrNull ?? const <Review>[])
+        .where((r) => !moderation.hides(r))
+        .toList();
     final origin = ref.watch(effectiveDistanceOriginProvider);
 
     return Scaffold(
@@ -849,25 +854,6 @@ class _ReviewTile extends ConsumerWidget {
     }
   }
 
-  Future<void> _reportReview(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      await ref.read(reviewRepositoryProvider).report(review.id);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.reviewReported),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } on ReviewException catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), behavior: SnackBarBehavior.floating),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -919,8 +905,14 @@ class _ReviewTile extends ConsumerWidget {
                     );
                   } else if (value == 'delete') {
                     _deleteReview(context, ref);
-                  } else if (value == 'report') {
-                    _reportReview(context, ref);
+                  } else {
+                    handleReviewModeration(
+                      value,
+                      context: context,
+                      ref: ref,
+                      review: review,
+                      send: ref.read(reviewRepositoryProvider).report,
+                    );
                   }
                 },
                 itemBuilder: (_) => [
@@ -953,17 +945,7 @@ class _ReviewTile extends ConsumerWidget {
                       ),
                     ),
                   ],
-                  if (!isOwner)
-                    PopupMenuItem(
-                      value: 'report',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.flag_outlined, size: 18),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(l10n.reportReview),
-                        ],
-                      ),
-                    ),
+                  if (!isOwner) ...reviewModerationMenuItems(l10n, review),
                 ],
               ),
           ],

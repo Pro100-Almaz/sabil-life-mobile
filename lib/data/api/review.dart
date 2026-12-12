@@ -59,20 +59,7 @@ class HttpReviewRepository implements ReviewRepository {
       );
       return _parse(Map<String, dynamic>.from(response.data as Map));
     } on DioException catch (e) {
-      // Engagement gate: 400 with non_field_errors
-      if (e.response?.statusCode == 400 || e.response?.statusCode == 409) {
-        final data = e.response?.data;
-        if (data is Map) {
-          final nfe = data['non_field_errors'];
-          if (nfe is List && nfe.isNotEmpty) {
-            throw ReviewException(nfe.first.toString());
-          }
-          if (data.containsKey('detail')) {
-            throw ReviewException(data['detail'].toString());
-          }
-        }
-      }
-      throw StateError(_extractError(e));
+      throw _writeError(e);
     }
   }
 
@@ -89,7 +76,7 @@ class HttpReviewRepository implements ReviewRepository {
       final response = await _dio.patch('/reviews/$reviewId/', data: body);
       return _parse(Map<String, dynamic>.from(response.data as Map));
     } on DioException catch (e) {
-      throw StateError(_extractError(e));
+      throw _writeError(e);
     }
   }
 
@@ -103,9 +90,9 @@ class HttpReviewRepository implements ReviewRepository {
   }
 
   @override
-  Future<void> report(String reviewId) async {
+  Future<void> report(String reviewId, {String? reason}) async {
     try {
-      await _dio.post('/reviews/$reviewId/report/');
+      await _dio.post('/reviews/$reviewId/report/', data: {'reason': ?reason});
     } on DioException catch (e) {
       throw ReviewException(_extractError(e));
     }
@@ -128,6 +115,15 @@ class HttpReviewRepository implements ReviewRepository {
     if (value is int) return value;
     if (value is double) return value.round();
     return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  /// 400/409 on create/update carry a user-facing message (engagement gate,
+  /// duplicate review, offensive-word filter under `text`).
+  Object _writeError(DioException e) {
+    final code = e.response?.statusCode;
+    return code == 400 || code == 409
+        ? ReviewException(_extractError(e))
+        : StateError(_extractError(e));
   }
 
   String _extractError(DioException e) {

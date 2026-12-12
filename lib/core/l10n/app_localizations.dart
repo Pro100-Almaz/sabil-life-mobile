@@ -1573,7 +1573,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewReported.
   ///
   /// In en, this message translates to:
-  /// **'Review reported. Thank you.'**
+  /// **'Thanks — we\'ll review this within 24 hours.'**
   String get reviewReported;
 
   /// No description provided for @shareExperience.
@@ -2751,6 +2751,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See how we handle your personal data:'**
   String get privacyNotice;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsOfUse;
+
+  /// No description provided for @termsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms of Use. Sabil Life has zero tolerance for objectionable content and abusive users.'**
+  String get termsAgree;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the Terms of Use to continue.'**
+  String get termsRequired;
+
+  /// No description provided for @reportReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this review?'**
+  String get reportReasonTitle;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or hateful'**
+  String get reportReasonOffensive;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonSexual.
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual content'**
+  String get reportReasonSexual;
+
+  /// No description provided for @reportReasonFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False information'**
+  String get reportReasonFalse;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String blockUser(String name);
+
+  /// No description provided for @blockUserConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t see this user\'s reviews anymore, and our team will be notified.'**
+  String get blockUserConfirm;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked.'**
+  String get userBlocked;
 }
 
 class _AppLocalizationsDelegate

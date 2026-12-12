@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/terms_consent_field.dart';
 
 /// Just-in-time auth bottom sheet. Returns `true` if the user is authenticated
 /// after the sheet closes (either was already signed in, or signed in here).
@@ -38,6 +39,7 @@ class _AuthSheet extends ConsumerStatefulWidget {
 class _AuthSheetState extends ConsumerState<_AuthSheet> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -47,6 +49,7 @@ class _AuthSheetState extends ConsumerState<_AuthSheet> {
   }
 
   Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
     final ok = await ref
         .read(authProvider.notifier)
         .login(_email.text, _password.text);
@@ -67,59 +70,64 @@ class _AuthSheetState extends ConsumerState<_AuthSheet> {
         top: AppSpacing.xxl,
         bottom: AppSpacing.xxl + MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.authSheetTitle, style: AppTypography.h2),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.authSheetHint, style: AppTypography.caption),
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            enabled: !isBusy,
-            decoration: InputDecoration(labelText: l10n.email),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            enabled: !isBusy,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(labelText: l10n.password),
-          ),
-          if (auth.errorMessage != null) ...[
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.authSheetTitle, style: AppTypography.h2),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.authSheetHint, style: AppTypography.caption),
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              enabled: !isBusy,
+              decoration: InputDecoration(labelText: l10n.email),
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              auth.errorMessage!,
-              style: AppTypography.caption.copyWith(color: AppColors.primary),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              enabled: !isBusy,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(labelText: l10n.password),
+            ),
+            if (auth.errorMessage != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                auth.errorMessage!,
+                style: AppTypography.caption.copyWith(color: AppColors.primary),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            TermsConsentField(enabled: !isBusy),
+            const SizedBox(height: AppSpacing.lg),
+            isBusy
+                ? const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primary,
+                      strokeWidth: 2.5,
+                    ),
+                  )
+                : AppButton(
+                    label: l10n.signIn,
+                    onPressed: _submit,
+                    expanded: true,
+                  ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              onPressed: isBusy
+                  ? null
+                  : () {
+                      Navigator.of(context).pop(false);
+                      context.push('/register');
+                    },
+              child: Text(l10n.createAccount),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          isBusy
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                    strokeWidth: 2.5,
-                  ),
-                )
-              : AppButton(
-                  label: l10n.signIn,
-                  onPressed: _submit,
-                  expanded: true,
-                ),
-          const SizedBox(height: AppSpacing.sm),
-          TextButton(
-            onPressed: isBusy
-                ? null
-                : () {
-                    Navigator.of(context).pop(false);
-                    context.push('/register');
-                  },
-            child: Text(l10n.createAccount),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/util/legal_links.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/terms_consent_field.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -164,6 +165,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         validator: (v) =>
             (v == null || v.length < 8) ? l10n.passwordTooShort : null,
       ),
+      const SizedBox(height: AppSpacing.md),
+      TermsConsentField(enabled: !isBusy),
       ..._errorAndActions(
         isBusy,
         error: error,

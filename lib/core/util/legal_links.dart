@@ -3,12 +3,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 
+// Served by Caddy from backend/templates (see backend Caddyfile).
 final Uri privacyPolicyUri = Uri.parse(
-  'https://docs.google.com/document/d/1oDxhVBO7CqQnHuXZh44HQ0LLXK-eK8Be/preview',
+  'https://support.sabil-life.com/privacy',
 );
 
-// ponytail: page must be live before resubmitting to App Review.
-final Uri termsUri = Uri.parse('https://sabil-life.com/terms');
+final Uri termsUri = Uri.parse('https://support.sabil-life.com/terms');
 
 final Uri supportUri = Uri.parse('https://support.sabil-life.com/');
 

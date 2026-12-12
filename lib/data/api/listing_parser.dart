@@ -1,4 +1,5 @@
 import '../models/listing.dart';
+import '../models/listing_event.dart';
 
 /// Shared helpers for parsing raw JSON maps into [Listing] objects.
 /// Used by both [HttpCatalogRepository] and [HttpProviderRepository].
@@ -22,7 +23,7 @@ class ListingParser {
       contacts: parseContacts(data['contacts']),
       ageGroups: toStringList(data['age_groups']),
       isFeatured: (data['is_featured'] ?? false) as bool,
-      tags: toStringList(data['tags']),
+      tags: toStringList(data['tag_names'] ?? data['tags']),
       // Not present on list cards — defaults.
       description: (data['description'] ?? '') as String,
       highlights: toStringList(data['highlights']),
@@ -55,7 +56,7 @@ class ListingParser {
       contacts: parseContacts(data['contacts']),
       description: (data['description'] ?? '') as String,
       highlights: toStringList(data['highlights']),
-      tags: toStringList(data['tags']),
+      tags: toStringList(data['tag_names'] ?? data['tags']),
       ownerId: data['owner_id']?.toString(),
       status: parseStatus(data['status']?.toString()),
       isOnline: (data['is_online'] ?? false) as bool,
@@ -63,7 +64,25 @@ class ListingParser {
       registrationUrl: (data['registration_url'] ?? '') as String,
       eventType: parseEventType(data['event_type']?.toString()),
       startsAt: parseDate(data['starts_at']),
+      events: parseEvents(data['events']),
+      drivingDistanceKm: toDoubleOrNull(data['driving_distance_km']),
     );
+  }
+
+  /// Skips malformed events so they never prevent the listing from loading.
+  static List<ListingEvent> parseEvents(dynamic value) {
+    if (value is! List) return const [];
+    final events = <ListingEvent>[];
+    for (final item in value.whereType<Map>()) {
+      try {
+        events.add(ListingEvent.fromJson(Map<String, dynamic>.from(item)));
+      } on FormatException {
+        continue;
+      } on TypeError {
+        continue;
+      }
+    }
+    return events;
   }
 
   static List<ListingImage> parseImages(dynamic value) {
@@ -203,5 +222,14 @@ class ListingParser {
     if (value is double) return value;
     if (value is int) return value.toDouble();
     return double.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  /// Like [toDouble] but preserves absence — used for fields where null means
+  /// "not available" rather than 0 (e.g. `driving_distance_km`).
+  static double? toDoubleOrNull(dynamic value) {
+    if (value == null) return null;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    return double.tryParse(value.toString());
   }
 }

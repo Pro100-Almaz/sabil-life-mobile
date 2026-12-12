@@ -7,8 +7,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/util/distance.dart';
-import '../../../core/state/filter_provider.dart';
 import '../../../data/models/listing.dart';
 import '../../../shared/widgets/heart_button.dart';
 import '../../../shared/widgets/star_rating.dart';
@@ -24,7 +22,6 @@ class ListingCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final origin = ref.watch(filterProvider.select((f) => f.userPosition));
     final l10n = AppLocalizations.of(context)!;
     final imageUrl = listing.primaryImageUrl;
     return GestureDetector(
@@ -88,11 +85,6 @@ class ListingCard extends ConsumerWidget {
               style: AppTypography.caption,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              l10n.distanceAway(listing.distanceFromHomeLabel(origin)),
-              style: AppTypography.small,
             ),
             const SizedBox(height: 2),
             Text(

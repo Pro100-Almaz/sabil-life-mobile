@@ -14,10 +14,12 @@ import 'package:sabil_life/data/api/device.dart';
 import 'package:sabil_life/data/api/push_notifications.dart';
 
 import 'package:sabil_life/data/repositories/device_repository.dart';
+import 'filter_provider.dart';
 import '../../data/models/auth_user.dart';
 import '../../data/models/inquiry.dart';
 import '../../data/models/listing.dart';
 import '../../data/models/listing_enroll.dart';
+import '../../data/models/ownership_request.dart';
 import '../../data/models/provider_profile.dart';
 import '../../data/models/provider_verification.dart';
 import '../../data/models/review.dart';
@@ -105,6 +107,11 @@ final myListingsProvider = FutureProvider.family
     .autoDispose<List<Listing>, String>(
       (ref, providerId) =>
           ref.watch(providerRepositoryProvider).myListings(providerId),
+    );
+
+final myOwnershipRequestsProvider =
+    FutureProvider.autoDispose<List<OwnershipRequest>>(
+      (ref) => ref.watch(providerRepositoryProvider).myOwnershipRequests(),
     );
 
 final incomingInquiriesProvider = FutureProvider.family
@@ -237,9 +244,15 @@ final allCatalogListingsProvider = FutureProvider.family
     });
 
 final catalogDetailProvider = FutureProvider.family
-    .autoDispose<Listing, String>(
-      (ref, id) => ref.watch(catalogRepositoryProvider).listing(id),
-    );
+    .autoDispose<Listing, String>((ref, id) {
+      // The origin drives the backend's driving-distance lookup; without it
+      // the detail response carries no `driving_distance_km` and callers
+      // fall back to the client-side straight-line distance.
+      final origin = ref.watch(effectiveDistanceOriginProvider);
+      return ref
+          .watch(catalogRepositoryProvider)
+          .listing(id, lat: origin?.latitude, lng: origin?.longitude);
+    });
 
 final catalogCategoriesProvider =
     FutureProvider.autoDispose<List<CategoryCount>>(
@@ -259,16 +272,21 @@ final subscriptionDetailProvider = FutureProvider.family
 
 // ── Review providers ─────────────────────────────────────────────────────────
 
+Future<List<Review>> _publicReviews(Future<List<Review>> reviews) async =>
+    (await reviews).where((review) => review.hasKnownAuthor).toList();
+
 final listingReviewsProvider = FutureProvider.family
     .autoDispose<List<Review>, String>(
-      (ref, listingId) =>
-          ref.watch(reviewRepositoryProvider).forListing(listingId),
+      (ref, listingId) => _publicReviews(
+        ref.watch(reviewRepositoryProvider).forListing(listingId),
+      ),
     );
 
 final tutorReviewsProvider = FutureProvider.family
     .autoDispose<List<Review>, String>(
-      (ref, tutorId) =>
-          ref.watch(tutorReviewRepositoryProvider).forTutor(tutorId),
+      (ref, tutorId) => _publicReviews(
+        ref.watch(tutorReviewRepositoryProvider).forTutor(tutorId),
+      ),
     );
 
 // ── Suggestion providers ─────────────────────────────────────────────────────

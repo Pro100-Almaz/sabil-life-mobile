@@ -595,7 +595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchToTutor => 'Switch to Tutor dashboard';
 
   @override
-  String get switchToMasterclass => 'Switch to Masterclass dashboard';
+  String get switchToMasterclass => 'Switch to Provider dashboard';
 
   @override
   String get genericLoadError => 'Something went wrong. Please try again.';
@@ -1187,4 +1187,242 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get duplicateContact =>
       'The same contact cannot be added more than once';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your account and personal information. This action cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordHint =>
+      'Enter your current password to confirm';
+
+  @override
+  String get deleteAccountPasswordRequired => 'Enter your current password.';
+
+  @override
+  String get deleteAccountConfirm => 'Permanently delete';
+
+  @override
+  String get homeLocation => 'Home location';
+
+  @override
+  String get homeLocationSubtitle =>
+      'Choose where distance from home is measured';
+
+  @override
+  String get setHomeLocation => 'Set home location';
+
+  @override
+  String get changeHomeLocation => 'Change home location';
+
+  @override
+  String get tapMapToSelectHome => 'Tap the map to select your home location.';
+
+  @override
+  String get useCurrentLocation => 'Use current location';
+
+  @override
+  String get saveHomeLocation => 'Save home location';
+
+  @override
+  String get homeLocationSaved => 'Home location saved.';
+
+  @override
+  String get distanceFrom => 'Calculate distance from';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get currentLocation => 'Current location';
+
+  @override
+  String get homeLocationRequired =>
+      'Set a home location before using distance from home.';
+
+  @override
+  String get locationPermissionDenied => 'Location permission was denied.';
+
+  @override
+  String get locationServicesDisabled => 'Location services are disabled.';
+
+  @override
+  String get locationUnavailable =>
+      'Your current location could not be determined.';
+
+  @override
+  String get providerDashboard => 'Provider dashboard';
+
+  @override
+  String get regularListings => 'Listings';
+
+  @override
+  String get noRegularListingsYet => 'You don\'t own any listings yet';
+
+  @override
+  String get noMasterclassesYet => 'You haven\'t created any masterclasses yet';
+
+  @override
+  String get claimListing => 'Claim a listing';
+
+  @override
+  String get requestOwnership => 'Request ownership';
+
+  @override
+  String get ownershipRequestSent => 'Ownership request sent for review.';
+
+  @override
+  String get createMasterclass => 'Create masterclass';
+
+  @override
+  String get listingEvents => 'Events';
+
+  @override
+  String get createListingEvent => 'Create event';
+
+  @override
+  String get publishListingEvent => 'Publish event';
+
+  @override
+  String get eventPublishNotice =>
+      'Publishing makes this event public immediately. Unfinished forms are saved on this device.';
+
+  @override
+  String get eventTitle => 'Event title';
+
+  @override
+  String get eventDescription => 'Description';
+
+  @override
+  String get eventStart => 'Start date and time';
+
+  @override
+  String get eventEnd => 'End date and time (optional)';
+
+  @override
+  String get eventLocation => 'Location (optional)';
+
+  @override
+  String get eventRegistrationUrl => 'Registration URL (optional)';
+
+  @override
+  String get eventRegister => 'Register';
+
+  @override
+  String get eventRequired => 'This field is required.';
+
+  @override
+  String get eventEndInvalid => 'End must be later than start.';
+
+  @override
+  String get eventNoEvents => 'No events yet.';
+
+  @override
+  String get eventViewAll => 'View all events';
+
+  @override
+  String get eventLoadMore => 'Load more';
+
+  @override
+  String get eventPublished => 'Event published.';
+
+  @override
+  String get eventPublishFailed => 'Could not publish. Please try again.';
+
+  @override
+  String get eventUncertain =>
+      'The connection failed. Check the refreshed events before retrying: your event may already be published.';
+
+  @override
+  String get eventAccessDenied =>
+      'You do not have access to publish events for this listing.';
+
+  @override
+  String get eventSignIn => 'Please sign in again to publish events.';
+
+  @override
+  String get eventLocalTime =>
+      'Dates and times use your device’s local timezone.';
+
+  @override
+  String get eventClearEnd => 'Remove end time';
+
+  @override
+  String get followProvider => 'Follow provider';
+
+  @override
+  String get unfollowProvider => 'Unfollow';
+
+  @override
+  String get followedProviders => 'Followed providers';
+
+  @override
+  String get noFollowedProviders => 'You are not following any providers yet.';
+
+  @override
+  String get followUpdateError =>
+      'Could not update your subscription. Please try again.';
+
+  @override
+  String get ownershipRequests => 'Ownership requests';
+
+  @override
+  String get noOwnershipRequests => 'No ownership requests yet';
+
+  @override
+  String ownershipReviewNote(String comment) {
+    return 'Review note: $comment';
+  }
+
+  @override
+  String get cancelOwnershipRequest => 'Cancel request';
+
+  @override
+  String get ownershipStatusPending => 'Pending';
+
+  @override
+  String get ownershipStatusApproved => 'Approved';
+
+  @override
+  String get ownershipStatusRejected => 'Rejected';
+
+  @override
+  String get ownershipStatusCancelled => 'Cancelled';
+
+  @override
+  String get ownershipRequested => 'Requested';
+
+  @override
+  String get searchListingsToClaim => 'Search listings by name';
+
+  @override
+  String get listingTags => 'Tags';
+
+  @override
+  String get listingTagsHint => 'Separate tags with commas';
+
+  @override
+  String get unpublishListingTitle => 'Take this listing offline?';
+
+  @override
+  String get unpublishListingBody =>
+      'This listing is live. Saving changes removes it from the directory until it is approved again.';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link. Please try again.';
+
+  @override
+  String get privacyNotice => 'See how we handle your personal data:';
 }

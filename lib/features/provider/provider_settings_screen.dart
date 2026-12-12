@@ -9,6 +9,8 @@ import '../../core/state/provider_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../shared/widgets/legal_link_tiles.dart';
+import '../settings/delete_account_dialog.dart';
 
 const _appLanguages = [
   (locale: Locale('en'), label: 'English'),
@@ -179,6 +181,7 @@ class ProviderSettingsScreen extends ConsumerWidget {
             ),
             child: Divider(),
           ),
+          const LegalLinkTiles(),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
@@ -191,6 +194,30 @@ class ProviderSettingsScreen extends ConsumerWidget {
             onTap: () async {
               await ref.read(authProvider.notifier).logout();
               if (context.mounted) context.go('/');
+            },
+          ),
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+            ),
+            leading: const Icon(
+              Icons.delete_forever_outlined,
+              color: AppColors.primaryPressed,
+            ),
+            title: Text(
+              l10n.deleteAccount,
+              style: AppTypography.body.copyWith(
+                color: AppColors.primaryPressed,
+              ),
+            ),
+            onTap: () async {
+              final deleted = await showDeleteAccountDialog(
+                context: context,
+                onDelete: (password) => ref
+                    .read(authProvider.notifier)
+                    .deleteAccount(password: password),
+              );
+              if (deleted == true && context.mounted) context.go('/');
             },
           ),
         ],

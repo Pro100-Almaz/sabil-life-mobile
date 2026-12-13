@@ -43,6 +43,15 @@ void main() {
         router.go(path);
         await wait(tester);
       }
+      // Live API can be slow: wait (max 30s) until no spinner is left.
+      for (
+        var i = 0;
+        i < 60 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await wait(tester, 3);
       await binding.takeScreenshot(name);
     }
     expect(find.byType(MaterialApp), findsOneWidget);

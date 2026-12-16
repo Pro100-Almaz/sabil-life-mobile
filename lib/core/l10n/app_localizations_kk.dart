@@ -1440,7 +1440,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get termsRequired => 'Жалғастыру үшін Пайдалану шарттарын қабылдаңыз.';
 
   @override
-  String get reportReasonTitle => 'Бұл пікірге неге шағымданасыз?';
+  String get reportReasonTitle => 'Неге шағымданасыз?';
 
   @override
   String get reportReasonSpam => 'Спам';
@@ -1467,11 +1467,44 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get blockUserConfirm =>
-      'Бұл пайдаланушының пікірлерін енді көрмейсіз, ал біздің команда хабарлама алады.';
+      'Бұл пайдаланушы жариялағанның ешқайсысын көрмейсіз: хабарландырулар, іс-шаралар мен пікірлер. Біздің команда хабарлама алады. Баптаулардан бұғаттан шығара аласыз.';
 
   @override
   String get block => 'Бұғаттау';
 
   @override
   String get userBlocked => 'Пайдаланушы бұғатталды.';
+
+  @override
+  String get reportListing => 'Хабарландыруға шағымдану';
+
+  @override
+  String get reportEvent => 'Іс-шараға шағымдану';
+
+  @override
+  String get reportProfile => 'Профильге шағымдану';
+
+  @override
+  String get blockProvider => 'Авторды бұғаттау';
+
+  @override
+  String get moreActions => 'Басқа әрекеттер';
+
+  @override
+  String get blockedUsers => 'Бұғатталған пайдаланушылар';
+
+  @override
+  String get noBlockedUsers => 'Сіз ешкімді бұғаттамағансыз.';
+
+  @override
+  String get unblock => 'Бұғаттан шығару';
+
+  @override
+  String get userUnblocked => 'Пайдаланушы бұғаттан шығарылды.';
+
+  @override
+  String get sessionEnded => 'Сіз аккаунттан шықтыңыз. Қайта кіріңіз.';
+
+  @override
+  String get textNotAllowed => 'Мәтінде рұқсат етілмеген сөздер бар.';
 }

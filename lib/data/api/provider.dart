@@ -9,6 +9,7 @@ import '../models/ownership_request.dart';
 import '../models/subscription.dart';
 import '../repositories/provider_repository.dart';
 import 'api_client.dart';
+import 'api_error.dart';
 import 'listing_parser.dart';
 
 class HttpProviderRepository implements ProviderRepository {
@@ -202,7 +203,7 @@ class HttpProviderRepository implements ProviderRepository {
       );
       return _parseProfile(Map<String, dynamic>.from(response.data as Map));
     } on DioException catch (e) {
-      throw StateError(_extractError(e));
+      throw apiFormError(e);
     }
   }
 
@@ -248,7 +249,7 @@ class HttpProviderRepository implements ProviderRepository {
       );
       return _parseProfile(Map<String, dynamic>.from(response.data as Map));
     } on DioException catch (e) {
-      throw StateError(_extractError(e));
+      throw apiFormError(e);
     }
   }
 
@@ -349,7 +350,7 @@ class HttpProviderRepository implements ProviderRepository {
         Map<String, dynamic>.from(response.data as Map),
       );
     } on DioException catch (e) {
-      throw StateError(_extractError(e));
+      throw apiFormError(e);
     }
   }
 
@@ -438,7 +439,7 @@ class HttpProviderRepository implements ProviderRepository {
         Map<String, dynamic>.from(response.data as Map),
       );
     } on DioException catch (e) {
-      throw StateError(_extractError(e));
+      throw apiFormError(e);
     }
   }
 
@@ -621,21 +622,5 @@ class HttpProviderRepository implements ProviderRepository {
     }
   }
 
-  String _extractError(DioException e) {
-    final data = e.response?.data;
-    if (data is Map) {
-      if (data.containsKey('detail')) return data['detail'].toString();
-      if (data.containsKey('message')) return data['message'].toString();
-      if (data.isNotEmpty) {
-        final first = data.values.first;
-        if (first is List && first.isNotEmpty) return first.first.toString();
-        return first.toString();
-      }
-    }
-    if (e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.receiveTimeout) {
-      return 'Connection timed out. Please try again.';
-    }
-    return 'Something went wrong. Please try again.';
-  }
+  String _extractError(DioException e) => apiErrorMessage(e);
 }

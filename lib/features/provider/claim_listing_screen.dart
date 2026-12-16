@@ -8,6 +8,7 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/state/auth_provider.dart';
 import '../../core/state/provider_providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/util/save_error.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/listing.dart';
 import '../../data/models/ownership_request.dart';
@@ -139,13 +140,9 @@ class _ClaimListingScreenState extends ConsumerState<ClaimListingScreen> {
       ).showSnackBar(SnackBar(content: Text(l10n.ownershipRequestSent)));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is StateError ? error.message : l10n.genericLoadError,
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(saveErrorMessage(l10n, error))));
     } finally {
       if (mounted) setState(() => _claimingId = null);
     }

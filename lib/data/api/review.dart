@@ -89,15 +89,6 @@ class HttpReviewRepository implements ReviewRepository {
     }
   }
 
-  @override
-  Future<void> report(String reviewId, {String? reason}) async {
-    try {
-      await _dio.post('/reviews/$reviewId/report/', data: {'reason': ?reason});
-    } on DioException catch (e) {
-      throw ReviewException(_extractError(e));
-    }
-  }
-
   static Review _parse(Map<String, dynamic> data) {
     return Review(
       id: data['id'].toString(),

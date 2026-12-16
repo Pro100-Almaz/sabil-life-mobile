@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
@@ -6,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/state/filter_provider.dart';
+import '../../core/state/moderation_provider.dart';
 import '../../core/state/provider_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -157,6 +159,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The open preview and cluster carousel hold their own copies of listings.
+    ref.listen(blockedUserIdsProvider, (previous, next) {
+      if (setEquals(previous, next)) return;
+      setState(() {
+        _selectedId = null;
+        _clusterListings = const [];
+        _carouselIndex = 0;
+      });
+    });
     final mapFilter = ref.watch(listingsFilterProvider);
     final asyncListings = ref.watch(allCatalogListingsProvider(mapFilter));
     final selectedCategory = ref.watch(

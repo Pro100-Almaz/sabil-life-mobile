@@ -9,6 +9,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/state/filter_provider.dart';
 import '../../../core/state/provider_providers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/util/save_error.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/util/linkedin.dart';
@@ -303,7 +304,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(saveErrorMessage(l10n, e))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -336,7 +337,7 @@ class _TutorProfileFormState extends ConsumerState<TutorProfileForm> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(saveErrorMessage(l10n, e))));
     } finally {
       if (mounted) setState(() => _changingProfileStatus = false);
     }

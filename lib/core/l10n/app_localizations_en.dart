@@ -1437,7 +1437,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsRequired => 'Please accept the Terms of Use to continue.';
 
   @override
-  String get reportReasonTitle => 'Why are you reporting this review?';
+  String get reportReasonTitle => 'Why are you reporting this?';
 
   @override
   String get reportReasonSpam => 'Spam';
@@ -1464,11 +1464,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockUserConfirm =>
-      'You won\'t see this user\'s reviews anymore, and our team will be notified.';
+      'You won\'t see anything this user publishes anymore, including listings, events and reviews. Our team will be notified. You can unblock them in Settings.';
 
   @override
   String get block => 'Block';
 
   @override
   String get userBlocked => 'User blocked.';
+
+  @override
+  String get reportListing => 'Report listing';
+
+  @override
+  String get reportEvent => 'Report event';
+
+  @override
+  String get reportProfile => 'Report profile';
+
+  @override
+  String get blockProvider => 'Block provider';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get blockedUsers => 'Blocked users';
+
+  @override
+  String get noBlockedUsers => 'You haven\'t blocked anyone.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get userUnblocked => 'User unblocked.';
+
+  @override
+  String get sessionEnded => 'You have been signed out. Please sign in again.';
+
+  @override
+  String get textNotAllowed =>
+      'This text contains language that isn\'t allowed.';
 }

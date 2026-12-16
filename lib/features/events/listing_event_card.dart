@@ -5,8 +5,11 @@ import '../../core/l10n/app_localizations.dart';
 import '../../data/models/listing_event.dart';
 
 class ListingEventCard extends StatelessWidget {
-  const ListingEventCard({super.key, required this.event});
+  const ListingEventCard({super.key, required this.event, this.menu});
   final ListingEvent event;
+
+  /// Report / block menu; left out when providers view their own events.
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +23,17 @@ class ListingEventCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(event.title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    event.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ?menu,
+              ],
+            ),
             const SizedBox(height: 8),
             Text(
               '${format.format(event.startsAt)}${event.endsAt == null ? '' : ' – ${format.format(event.endsAt!)}'}',

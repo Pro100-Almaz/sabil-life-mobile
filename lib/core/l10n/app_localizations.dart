@@ -2773,7 +2773,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportReasonTitle.
   ///
   /// In en, this message translates to:
-  /// **'Why are you reporting this review?'**
+  /// **'Why are you reporting this?'**
   String get reportReasonTitle;
 
   /// No description provided for @reportReasonSpam.
@@ -2821,7 +2821,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockUserConfirm.
   ///
   /// In en, this message translates to:
-  /// **'You won\'t see this user\'s reviews anymore, and our team will be notified.'**
+  /// **'You won\'t see anything this user publishes anymore, including listings, events and reviews. Our team will be notified. You can unblock them in Settings.'**
   String get blockUserConfirm;
 
   /// No description provided for @block.
@@ -2835,6 +2835,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User blocked.'**
   String get userBlocked;
+
+  /// No description provided for @reportListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Report listing'**
+  String get reportListing;
+
+  /// No description provided for @reportEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report event'**
+  String get reportEvent;
+
+  /// No description provided for @reportProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get reportProfile;
+
+  /// No description provided for @blockProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Block provider'**
+  String get blockProvider;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @blockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockedUsers;
+
+  /// No description provided for @noBlockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone.'**
+  String get noBlockedUsers;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @userUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User unblocked.'**
+  String get userUnblocked;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been signed out. Please sign in again.'**
+  String get sessionEnded;
+
+  /// No description provided for @textNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This text contains language that isn\'t allowed.'**
+  String get textNotAllowed;
 }
 
 class _AppLocalizationsDelegate

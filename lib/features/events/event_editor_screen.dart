@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/util/save_error.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/state/auth_provider.dart';
 import '../../core/state/event_providers.dart';
@@ -162,7 +163,10 @@ class _EventEditorScreenState extends ConsumerState<EventEditorScreen> {
         _errors = {
           for (final entry in data.entries)
             entry.key.toString(): entry.value is List
-                ? (entry.value as List).join('\n')
+                ? [
+                    for (final message in entry.value as List)
+                      localizeApiMessage(l10n, message.toString()),
+                  ].join('\n')
                 : entry.value.toString(),
         };
       }

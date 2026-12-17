@@ -1441,7 +1441,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Чтобы продолжить, примите Условия использования.';
 
   @override
-  String get reportReasonTitle => 'Почему вы жалуетесь на этот отзыв?';
+  String get reportReasonTitle => 'Почему вы жалуетесь?';
 
   @override
   String get reportReasonSpam => 'Спам';
@@ -1468,11 +1468,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get blockUserConfirm =>
-      'Вы больше не увидите отзывы этого пользователя, а наша команда получит уведомление.';
+      'Вы больше не увидите ничего от этого пользователя: объявления, события и отзывы. Наша команда получит уведомление. Разблокировать можно в настройках.';
 
   @override
   String get block => 'Заблокировать';
 
   @override
   String get userBlocked => 'Пользователь заблокирован.';
+
+  @override
+  String get reportListing => 'Пожаловаться на объявление';
+
+  @override
+  String get reportEvent => 'Пожаловаться на событие';
+
+  @override
+  String get reportProfile => 'Пожаловаться на профиль';
+
+  @override
+  String get blockProvider => 'Заблокировать автора';
+
+  @override
+  String get moreActions => 'Другие действия';
+
+  @override
+  String get blockedUsers => 'Заблокированные пользователи';
+
+  @override
+  String get noBlockedUsers => 'Вы никого не заблокировали.';
+
+  @override
+  String get unblock => 'Разблокировать';
+
+  @override
+  String get userUnblocked => 'Пользователь разблокирован.';
+
+  @override
+  String get sessionEnded => 'Вы вышли из аккаунта. Войдите снова.';
+
+  @override
+  String get textNotAllowed => 'Текст содержит недопустимые выражения.';
 }

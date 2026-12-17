@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/state/event_providers.dart';
+import '../../core/state/provider_providers.dart';
+import '../../data/models/moderation.dart';
+import '../moderation/widgets/moderation_menu_button.dart';
 import 'listing_event_card.dart';
 
 class ListingEventsScreen extends ConsumerStatefulWidget {
@@ -34,6 +37,12 @@ class _ListingEventsScreenState extends ConsumerState<ListingEventsScreen> {
         )),
       ),
     );
+    final ownerId = widget.owned
+        ? null
+        : ref
+              .watch(catalogDetailProvider(widget.listingId))
+              .valueOrNull
+              ?.ownerId;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.listingEvents),
@@ -89,7 +98,21 @@ class _ListingEventsScreenState extends ConsumerState<ListingEventsScreen> {
                     if (i == 0 && page.results.isEmpty)
                       Text(l10n.eventNoEvents),
                     for (final event in page.results)
-                      ListingEventCard(event: event),
+                      ListingEventCard(
+                        event: event,
+                        menu: widget.owned
+                            ? null
+                            : ModerationMenuButton(
+                                target: ModerationTarget(
+                                  type: ModerationTargetType.event,
+                                  id: event.id,
+                                  ownerId: ownerId,
+                                ),
+                                // Blocking lives on the listing page, which
+                                // has to close as well.
+                                canBlock: false,
+                              ),
+                      ),
                     if (i == _pages - 1 && page.hasNext)
                       TextButton(
                         onPressed: () => setState(() => _pages++),

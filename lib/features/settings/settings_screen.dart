@@ -11,6 +11,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/auth_user.dart';
 import '../../shared/widgets/legal_link_tiles.dart';
+import '../moderation/widgets/blocked_users_tile.dart';
 import 'delete_account_dialog.dart';
 
 const _languages = [
@@ -183,6 +184,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               onTap: () => context.push('/my-requests'),
             ),
+            const BlockedUsersTile(),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,

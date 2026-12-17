@@ -35,6 +35,7 @@ import '../../features/provider/provider_settings_screen.dart';
 import '../../features/provider/provider_shell.dart';
 import '../../features/provider/tutor_gate_screen.dart';
 import '../../features/provider/tutor_profile_edit_screen.dart';
+import '../../features/moderation/blocked_users_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/settings/change_password_screen.dart';
 import '../../features/settings/home_location_screen.dart';
@@ -237,7 +238,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (!auth.isFamily) return '/';
       }
 
-      if (location == '/edit-personal-information' && !auth.isAuthenticated) {
+      if ((location == '/edit-personal-information' ||
+              location == '/blocked-users') &&
+          !auth.isAuthenticated) {
         return '/login';
       }
 
@@ -386,6 +389,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/my-requests',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const MyRequestsScreen(),
+      ),
+      GoRoute(
+        path: '/blocked-users',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BlockedUsersScreen(),
       ),
       GoRoute(
         path: '/suggest',

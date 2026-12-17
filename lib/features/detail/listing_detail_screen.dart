@@ -29,7 +29,8 @@ import '../../data/mock/mock_masterclasses.dart';
 import '../../data/mock/mock_tutors.dart';
 import '../../data/models/tutor.dart';
 import '../../data/models/listing.dart';
-import '../../shared/widgets/review_moderation.dart';
+import '../../data/models/moderation.dart';
+import '../moderation/widgets/moderation_menu_button.dart';
 import '../../data/models/masterclass_info.dart';
 import '../../data/models/review.dart';
 import '../../data/repositories/favorites_repository.dart';
@@ -57,6 +58,9 @@ class ListingDetailScreen extends ConsumerWidget {
     final asyncListing = ref.watch(catalogDetailProvider(listingId));
 
     return asyncListing.when(
+      // Signing in on this page can reload it (home location changes); keep
+      // the content so the action that asked for sign-in can finish.
+      skipLoadingOnReload: true,
       loading: () => Scaffold(
         appBar: AppBar(),
         body: const Center(
@@ -90,6 +94,12 @@ class _DetailBody extends ConsumerWidget {
 
   final Listing listing;
 
+  /// The owner was just blocked, so this page must not stay open.
+  void _leave(BuildContext context) {
+    if (!context.mounted) return;
+    context.canPop() ? context.pop() : context.go('/');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -115,6 +125,20 @@ class _DetailBody extends ConsumerWidget {
                 onTap: () => context.pop(),
               ),
             ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: ModerationMenuButton(
+                  target: ModerationTarget(
+                    type: ModerationTargetType.listing,
+                    id: listing.id,
+                    ownerId: listing.ownerId,
+                  ),
+                  onBlocked: () => _leave(context),
+                  child: const _CircleIcon(icon: Icons.more_vert),
+                ),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: ImageCarousel(
                 imageUrls: listing.imageUrlsOrEmpty,
@@ -414,7 +438,17 @@ class _DetailBody extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.md),
                   if (listing.events.isEmpty) Text(l10n.eventNoEvents),
                   for (final event in latestListingEvents(listing.events))
-                    ListingEventCard(event: event),
+                    ListingEventCard(
+                      event: event,
+                      menu: ModerationMenuButton(
+                        target: ModerationTarget(
+                          type: ModerationTargetType.event,
+                          id: event.id,
+                          ownerId: listing.ownerId,
+                        ),
+                        onBlocked: () => _leave(context),
+                      ),
+                    ),
                   if (listing.events.length > 2)
                     TextButton(
                       onPressed: () =>
@@ -887,7 +921,16 @@ class _ReviewTile extends ConsumerWidget {
               ),
             ),
             StarRating(rating: review.rating.toDouble()),
-            if (auth.isAuthenticated)
+            if (!isOwner)
+              ModerationMenuButton(
+                target: ModerationTarget(
+                  type: ModerationTargetType.review,
+                  id: review.id,
+                  ownerId: review.authorId,
+                  ownerName: review.author,
+                ),
+              )
+            else
               PopupMenuButton<String>(
                 icon: const Icon(
                   Icons.more_vert,
@@ -905,47 +948,36 @@ class _ReviewTile extends ConsumerWidget {
                     );
                   } else if (value == 'delete') {
                     _deleteReview(context, ref);
-                  } else {
-                    handleReviewModeration(
-                      value,
-                      context: context,
-                      ref: ref,
-                      review: review,
-                      send: ref.read(reviewRepositoryProvider).report,
-                    );
                   }
                 },
                 itemBuilder: (_) => [
-                  if (isOwner) ...[
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit_outlined, size: 18),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(l10n.editReview),
-                        ],
-                      ),
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit_outlined, size: 18),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(l10n.editReview),
+                      ],
                     ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.delete_outline,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            l10n.deleteReview,
-                            style: const TextStyle(color: AppColors.primary),
-                          ),
-                        ],
-                      ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete_outline,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l10n.deleteReview,
+                          style: const TextStyle(color: AppColors.primary),
+                        ),
+                      ],
                     ),
-                  ],
-                  if (!isOwner) ...reviewModerationMenuItems(l10n, review),
+                  ),
                 ],
               ),
           ],
@@ -1141,7 +1173,21 @@ class _CircleIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: _CircleIcon(icon: icon),
+    );
+  }
+}
+
+class _CircleIcon extends StatelessWidget {
+  const _CircleIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: DecoratedBox(
         decoration: const BoxDecoration(
           color: AppColors.surface,
           shape: BoxShape.circle,

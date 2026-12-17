@@ -2,6 +2,7 @@ import 'core/util/notification_route.dart';
 import 'core/state/notifications_provider.dart';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sabil_life/core/state/provider_providers.dart';
@@ -10,6 +11,7 @@ import 'core/l10n/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/state/auth_provider.dart';
 import 'core/state/locale_provider.dart';
+import 'core/state/moderation_provider.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
@@ -40,6 +42,17 @@ class _SabilLifeAppState extends ConsumerState<SabilLifeApp> {
     // Log the user out whenever the API layer receives a 401.
     _unauthorizedSub = apiClient.onUnauthorized.listen((_) {
       ref.read(authProvider.notifier).logout();
+      // Expired session or banned account: don't sign out silently.
+      final context = scaffoldMessengerKey.currentContext;
+      if (context == null || !context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      if (l10n == null) return;
+      scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.sessionEnded),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     });
     // Show a SnackBar whenever the API layer receives a 429.
     _rateLimitedSub = apiClient.onRateLimited.listen((_) {
@@ -83,6 +96,11 @@ class _SabilLifeAppState extends ConsumerState<SabilLifeApp> {
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
     final authStatus = ref.watch(authProvider.select((s) => s.status));
+    // Blocking, unblocking, or switching to an account with other blocks
+    // changes what the server returns.
+    ref.listen(blockedUserIdsProvider, (previous, next) {
+      if (!setEquals(previous, next)) refreshModeratedContent(ref);
+    });
 
     if (authStatus == AuthStatus.unknown) {
       // Pre-router splash so role-based redirects see settled auth state.

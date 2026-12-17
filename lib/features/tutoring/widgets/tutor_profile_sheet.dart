@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/state/auth_provider.dart';
 import '../../../core/state/city_providers.dart';
 import '../../../core/state/moderation_provider.dart';
 import '../../../core/state/provider_providers.dart';
@@ -14,11 +13,12 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/util/linkedin.dart';
 import '../../../core/util/tutor_label.dart';
 import '../../../data/mock/mock_listings.dart';
+import '../../../data/models/moderation.dart';
 import '../../../data/models/review.dart';
 import '../../../data/models/tutor.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/review_moderation.dart';
 import '../../../shared/widgets/star_rating.dart';
+import '../../moderation/widgets/moderation_menu_button.dart';
 import 'tutor_inquire_cta.dart';
 import '../../provider_subscriptions/provider_follow_button.dart';
 
@@ -140,6 +140,17 @@ class TutorProfileSheet extends ConsumerWidget {
                       ],
                     ],
                   ),
+                ),
+                ModerationMenuButton(
+                  target: ModerationTarget(
+                    type: ModerationTargetType.tutorProfile,
+                    id: tutor.id,
+                    ownerId: tutor.userId,
+                    ownerName: tutor.name,
+                  ),
+                  onBlocked: () {
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
                 ),
               ],
             ),
@@ -297,20 +308,14 @@ class TutorProfileSheet extends ConsumerWidget {
   }
 }
 
-class _TutorReviewTile extends ConsumerWidget {
+class _TutorReviewTile extends StatelessWidget {
   const _TutorReviewTile({required this.review});
 
   final Review review;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final auth = ref.watch(authProvider);
-    final isOwner =
-        auth.isAuthenticated &&
-        review.authorId != null &&
-        review.authorId == auth.user!.id;
-    final canReport = auth.isAuthenticated && !isOwner;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -338,23 +343,14 @@ class _TutorReviewTile extends ConsumerWidget {
               ),
             ),
             StarRating(rating: review.rating.toDouble()),
-            if (canReport)
-              PopupMenuButton<String>(
-                icon: const Icon(
-                  Icons.more_vert,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
-                padding: EdgeInsets.zero,
-                onSelected: (value) => handleReviewModeration(
-                  value,
-                  context: context,
-                  ref: ref,
-                  review: review,
-                  send: ref.read(tutorReviewRepositoryProvider).report,
-                ),
-                itemBuilder: (_) => reviewModerationMenuItems(l10n, review),
+            ModerationMenuButton(
+              target: ModerationTarget(
+                type: ModerationTargetType.tutorReview,
+                id: review.id,
+                ownerId: review.authorId,
+                ownerName: review.author,
               ),
+            ),
           ],
         ),
         if (review.text.isNotEmpty) ...[

@@ -11,6 +11,7 @@ import '../../core/state/auth_provider.dart';
 import '../../core/state/filter_provider.dart';
 import '../../core/state/provider_providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/util/save_error.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/util/listing_contact.dart';
@@ -399,6 +400,12 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
       ref.invalidate(myListingsProvider(user.id));
       if (!mounted) return;
       context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(saveErrorMessage(l10n, e))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
